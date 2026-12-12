@@ -196,7 +196,7 @@ struct SchemaView: View {
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .top, spacing: 16) {
                             SchemaTableList(browser: browser, tables: app.info.storeTables)
-                                .frame(width: 230)
+                                .frame(width: 250)
                             tableDetail(browser)
                                 .frame(minWidth: 440, idealWidth: 440, maxWidth: .infinity, alignment: .leading)
                         }
@@ -291,18 +291,25 @@ private struct SchemaTableList: View {
                                     .font(.system(size: 13, weight: .semibold, design: .monospaced))
                                     .foregroundStyle(Theme.text)
                                 let rowsText = Numbers.integer(stats?.rows ?? table.rows, language: lang)
-                                let meaning = Self.meaning[table.name].map { "\($0) · " } ?? ""
-                                Text(lang.t("\(meaning)\(rowsText) rows · \(table.columns.count) columns", "\(rowsText) linhas · \(table.columns.count) colunas"))
+                                if lang == .en, let meaning = Self.meaning[table.name] {
+                                    Text(meaning)
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(Theme.secondary)
+                                }
+                                Text(lang.t("\(rowsText) rows · \(table.columns.count) columns", "\(rowsText) linhas · \(table.columns.count) colunas"))
                                     .font(.system(size: 11))
                                     .foregroundStyle(Theme.secondary)
                                     .monospacedDigit()
+                                    .lineLimit(1)
                             }
+                            .layoutPriority(1)
                             Spacer(minLength: 4)
                             if let stats {
                                 Text(SchemaBrowser.size(stats.bytes, language: lang))
                                     .font(.system(size: 11))
                                     .foregroundStyle(Theme.secondary)
                                     .monospacedDigit()
+                                    .fixedSize()
                             }
                         }
                         .padding(.horizontal, 10)
@@ -440,9 +447,11 @@ private struct SchemaTableDetail: View {
                     Text(column.name)
                         .font(.system(size: 12, weight: keys[column.name]?.contains("PK") == true ? .bold : .regular, design: .monospaced))
                         .foregroundStyle(Theme.text)
+                        .fixedSize()
                     Text(column.type)
                         .font(.system(size: 12, design: .monospaced))
                         .foregroundStyle(TokenPalette.type)
+                        .fixedSize()
                     Text(column.notNull ? lang.t("no", "não") : lang.t("yes", "sim"))
                         .font(.system(size: 12))
                         .foregroundStyle(column.notNull ? Theme.secondary : Theme.warn)

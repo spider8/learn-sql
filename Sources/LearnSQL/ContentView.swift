@@ -4,6 +4,7 @@ struct ContentView: View {
     @Environment(Navigator.self) private var nav
     @Environment(AppModel.self) private var app
     @AppStorage("showInspector") private var showInspector = true
+    @State private var detailWidth: CGFloat = 0
 
     var body: some View {
         // As Boas-vindas ocupam a janela toda, como no app de referência: sem painel e sem barra
@@ -15,6 +16,7 @@ struct ContentView: View {
         } detail: {
             DetailView(route: nav.route)
                 .frame(minWidth: 560, maxWidth: .infinity, maxHeight: .infinity)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { detailWidth = $0 }
                 .overlay(alignment: .bottom) { DatabaseBanner() }
         }
         // Aplicado ao split view, e não ao detalhe, o painel vira uma coluna de altura total em
@@ -46,10 +48,15 @@ struct ContentView: View {
                         .disabled(!nav.canGoForward)
                         .help(lang.t("Forward (⌘])", "Avançar (⌘])"))
                 }
-                ToolbarItem(placement: .navigation) {
-                    Breadcrumb(route: nav.route)
+                // Um item para cada forma, e não um só que muda de texto: a barra media o item
+                // quando ele entrava e cortava o caminho inteiro que chegava depois.
+                if detailWidth < 720 {
+                    ToolbarItem(placement: .navigation) { Breadcrumb(route: nav.route, compact: true) }
+                        .sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .navigation) { Breadcrumb(route: nav.route, compact: false) }
+                        .sharedBackgroundVisibility(.hidden)
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         // Sem `.toolbarBackgroundVisibility(.hidden)`: ele também desliga o efeito de borda da
@@ -106,14 +113,17 @@ private struct ReadToggle: View {
     }
 }
 
+/// Na largura mínima o caminho inteiro empurrava o botão Testar para o menu » da barra; ali só
+/// o título da tela fica.
 private struct Breadcrumb: View {
     @Environment(AppModel.self) private var app
     let route: Route
+    let compact: Bool
 
     var body: some View {
         let lang = app.language
         HStack(spacing: 6) {
-            if let parent = app.section(of: route) {
+            if !compact, let parent = app.section(of: route) {
                 Text(parent).foregroundStyle(Theme.secondary)
                 Image(systemName: "chevron.compact.right").foregroundStyle(Theme.tertiary).accessibilityHidden(true)
             }

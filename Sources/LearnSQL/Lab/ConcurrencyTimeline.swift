@@ -45,13 +45,21 @@ struct ConcurrencyTimeline: View {
         }
     }
 
+    /// Na janela estreita o nome com o xid e o estado não cabem lado a lado: o estado desce.
     private func sessionHeader(_ side: ConcurrencyLab.Side) -> some View {
-        HStack(spacing: 8) {
-            LabelText(lang.t("Session \(side.rawValue)", "Sessão \(side.rawValue)") + (lab.currentXID(side).map { " · xid \($0)" } ?? ""), color: side.tint)
-            Spacer(minLength: 4)
-            SessionStatePill(lab: lab, side: side)
+        let title = LabelText(lang.t("Session \(side.rawValue)", "Sessão \(side.rawValue)") + (lab.currentXID(side).map { " · xid \($0)" } ?? ""), color: side.tint)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                title.fixedSize()
+                Spacer(minLength: 4)
+                SessionStatePill(lab: lab, side: side).fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                title
+                SessionStatePill(lab: lab, side: side).fixedSize()
+            }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private func cell(_ entry: ConcurrencyLab.Entry, _ side: ConcurrencyLab.Side) -> some View {

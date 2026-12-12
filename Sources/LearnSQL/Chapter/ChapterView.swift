@@ -91,11 +91,14 @@ struct ReaderRow: Identifiable {
     let section: String
     let content: Content
 
-    @MainActor private static var cache: [String: [ReaderRow]] = [:]
+    /// Guarda o capítulo junto: na troca de idioma a tela antiga ainda redesenha uma vez com o
+    /// capítulo do idioma anterior, e só o id deixava esse texto no cache da tela nova. Comparar
+    /// o mesmo valor é barato (as strings e os arrays dividem a memória).
+    @MainActor private static var cache: [String: (chapter: Chapter, rows: [ReaderRow])] = [:]
 
     @MainActor
     static func rows(of chapter: Chapter) -> [ReaderRow] {
-        if let hit = cache[chapter.id] { return hit }
+        if let hit = cache[chapter.id], hit.chapter == chapter { return hit.rows }
         var rows: [ReaderRow] = []
         var figures = 0
         for (n, section) in chapter.sections.enumerated() {
@@ -110,7 +113,7 @@ struct ReaderRow: Identifiable {
                 rows.append(ReaderRow(id: id, section: section.id, content: .block(block, figure: figure)))
             }
         }
-        cache[chapter.id] = rows
+        cache[chapter.id] = (chapter, rows)
         return rows
     }
 

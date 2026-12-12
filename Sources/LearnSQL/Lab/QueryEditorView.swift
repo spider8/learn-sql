@@ -74,6 +74,7 @@ struct QueryEditorView: View {
                             Label(lang.t("Run", "Executar"), systemImage: "play.fill")
                             KeyHint(keys: "⌘↩")
                         }
+                        .fixedSize()
                     }
                     .buttonStyle(.glassProminent)
                     .tint(Theme.accent)

@@ -133,7 +133,10 @@ private struct TestNotices: View {
                 Notice(symbol: "exclamationmark.triangle", color: Theme.fail) {
                     HStack(alignment: .firstTextBaseline) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(notice.title).font(.system(size: 12, weight: .semibold))
+                            Text(notice.syntax
+                                 ? lang.t("Syntax error on line \(notice.line)", "Erro de sintaxe na linha \(notice.line)")
+                                 : lang.t("Your code raised an error on line \(notice.line)", "Seu código gerou um erro na linha \(notice.line)"))
+                                .font(.system(size: 12, weight: .semibold))
                             Text([notice.error.code, notice.error.message].compactMap { $0 }.joined(separator: ": "))
                                 .font(.system(size: 12, design: .monospaced))
                                 .textSelection(.enabled)
@@ -173,14 +176,13 @@ private struct TestNotices: View {
     }
 
     /// O erro vira aviso no topo quando é de sintaxe ou quando todos os testes deram erro.
-    private var errorNotice: (title: String, error: PGError, line: Int)? {
-        let lang = app.language
+    /// Não lê o ambiente: `hasContent` é chamado numa cópia que não está na hierarquia de views.
+    private var errorNotice: (syntax: Bool, error: PGError, line: Int)? {
         guard !session.running, let hit = session.firstError, let e = hit.outcome.error else { return nil }
         let done = session.results.compactMap { $0 }
         let syntax = e.code == "42601"
         guard syntax || done.allSatisfy({ $0.why == .error }) else { return nil }
-        let prefix = syntax ? lang.t("Syntax error", "Erro de sintaxe") : lang.t("Your code raised an error", "Seu código gerou um erro")
-        return (prefix + lang.t(" on line \(hit.line)", " na linha \(hit.line)"), e, hit.line)
+        return (syntax, e, hit.line)
     }
 
     private var timedOut: Bool { session.results.contains { $0?.why == .timeout } }
