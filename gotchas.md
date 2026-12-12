@@ -101,7 +101,7 @@ Coisas que custaram tempo neste projeto e a regra que evita repetir.
 ## Testar no app aberto
 
 - Para abrir numa tela: `./build.sh run -route <rota>`. Rotas (`Navigation.swift`): `welcome`,
-  `chapter:c01` … `chapter:c33`, `exercise:<id>` (os ids estão em `Resources/exercises.json`),
+  `chapter:c01` … `chapter:c33`, `exercise:<id>` (os ids estão em `Resources/pt/exercises.json`),
   `editor`, `plan`, `concurrency`, `schema`. Com `-anchor c01-3` (seção) ou `-anchor c01-e3`
   (exemplo, exercício ou pergunta) o capítulo rola até lá. `-appearance light|dark|light-hc|dark-hc`
   força a aparência; `-window 1160x680` abre no tamanho mínimo.
@@ -121,7 +121,7 @@ Coisas que custaram tempo neste projeto e a regra que evita repetir.
   coluna vaza para os dois lados; `ViewThatFits` com a versão empilhada resolve.
 - A captura sai em 1x (1440×900 px) quando a janela está numa tela comum; não suponha Retina ao
   recortar.
-- `swift test` sobe o PostgreSQL do app (o mesmo diretório de dados) e leva ~2,5 min, quase tudo
+- `swift test` sobe o PostgreSQL do app (o mesmo diretório de dados) e leva ~5 min (os dois idiomas), quase tudo
   nas correções de plano e nos exemplos do guia, cada uma numa cópia nova do banco.
 - **O painel ficava fechado depois de passar pelas Boas-vindas.** O `isPresented` do
   `.inspector` é `showInspector && !welcome`, e ao entrar nas Boas-vindas o SwiftUI devolve
@@ -151,3 +151,46 @@ Coisas que custaram tempo neste projeto e a regra que evita repetir.
   outro Mac. Regra: `configure()` fixa os três em `C`.
 - **Revisão de conteúdo com muitos subagentes de uma vez estoura o limite de uso.** Um grupo de
   dois ou três capítulos por vez, perguntando antes do próximo.
+
+## Dois idiomas
+
+- **O nome mudou, a casa do aluno não.** O alvo e o executável são `LearnSQL` e o app é
+  `Learn SQL.app` (em português o Finder mostra "SQL a fundo", por `pt-BR.lproj/InfoPlist.strings`),
+  mas o `CFBundleIdentifier` continua `local.learn.sql-a-fundo` e a pasta continua
+  `~/Library/Application Support/SQLaFundo`, com o `progresso.json` no formato de sempre. Trocar
+  qualquer um dos dois faz o app nascer sem o progresso e sem o cluster.
+- **O banco é um só, com nomes em português, nos dois idiomas.** Uma tentativa anterior criou um
+  esquema em inglês (`store`, `customers`, `products`) e um diretório de dados por idioma; o SQL
+  dos exemplos deixava de ser o mesmo e a correção precisava de duas cópias de tudo. Regra: o SQL
+  é idêntico byte a byte entre os idiomas (só comentários e literais que são texto mostrado ao
+  aluno mudam), e o inglês explica o que cada tabela guarda no Esquema.
+- **O inglês não sai do extrator.** `node tools/extract.mjs` escreve `Resources/pt/` e depois roda
+  `tools/i18n.mjs build`, que monta `Resources/en/` com a estrutura do português e o texto de
+  `tools/translations/en/`. Cada entrada guarda o sha1 do trecho português; se ele mudou, o build
+  para e `node tools/i18n.mjs stale` lista o que retraduzir. `LanguageTests` falha se o
+  `guide.json` em inglês foi montado de outra versão do português.
+- **`node tools/i18n.mjs check` antes de commitar conteúdo ou textos da interface.** Ele confere
+  traduções que faltam, velhas ou órfãs, SQL igual a menos de comentários, tags e `<code>` iguais,
+  português que sobrou no inglês, e os pares `t("en", "pt")` do Swift nos dois sentidos. Nome
+  próprio português citado de propósito leva `"allow": "portuguese"` na entrada (no Swift,
+  `tools/translations/en/allowed-portuguese.json`).
+- **A numeração exibida não é o id a partir do c33.** O c33 aparece como capítulo 25 e c25…c32
+  aparecem como 26…33. Ao conferir "veja o capítulo N" no texto, use o número exibido.
+- **Menus do sistema seguem `AppleLanguages`, não o idioma do app.** `AppLanguage.save()` grava
+  `AppleLanguages` junto com `appLanguage`, e `-lang` o põe no domínio de argumentos; os menus
+  Editar, Janela e Ajuda só trocam ao reabrir o app, o resto troca na hora.
+- **Um bloco de código cujo `lang` contém `psql`, `sql` ou um dialeto é tratado como SQL** pelo
+  conferidor; ao traduzir a etiqueta ("sql (já rodou no setup)"), mantenha a palavra.
+- **Ler `@Environment` fora da hierarquia derruba o app.** `TestNotices.hasContent` é chamado
+  numa cópia da view, fora da árvore; quando ela passou a ler `app.language` para montar o
+  título do erro, o app parava com `EXC_BREAKPOINT` ao abrir um exercício com erro. Regra: função
+  chamada de fora do `body` devolve dados, e o texto é montado no `body`.
+- **Cache de view precisa saber do idioma.** As linhas do capítulo ficavam num cache por id; na
+  troca de idioma a tela antiga ainda redesenhava uma vez com o capítulo do idioma anterior e
+  gravava esse texto sob o mesmo id, e o corpo do capítulo seguia em inglês com o resto em
+  português. Regra: o cache guarda o valor de origem e confere se ele é o mesmo.
+- **A barra de ferramentas mede o item quando ele entra.** Trocar o texto de um `ToolbarItem` de
+  curto para longo deixava o caminho cortado ("Funda… › The rel…"). Para mudar a forma conforme
+  a largura, use dois itens em `if/else`, não um item com texto que muda.
+- **Na largura mínima, conferir os dois idiomas.** Inglês e português quebram em lugares
+  diferentes: o tamanho "104 kB" e "SESSION A · XID" só cortavam num deles.

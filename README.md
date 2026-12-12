@@ -1,13 +1,15 @@
-<p align="center"><img src="docs/icon.png" width="160" alt="Ícone do SQL a fundo"></p>
+<p align="center"><img src="docs/icon.png" width="160" alt="Learn SQL icon"></p>
 
-<h1 align="center">SQL a fundo</h1>
+<h1 align="center">Learn SQL</h1>
 
-<p align="center"><em>da consulta ao disco</em></p>
+<p align="center"><em>from query to disk</em></p>
+
+<p align="center"><strong>English</strong> · <a href="README.pt-BR.md">Português</a></p>
 
 <p align="center">
-Um curso de SQL que roda num PostgreSQL de verdade, num app nativo para macOS.<br>
-Cada exemplo do texto executa no banco, cada exercício é corrigido por testes e os
-laboratórios mostram o planner e as transações por dentro.
+A SQL course that runs on a real PostgreSQL, in a native macOS app.<br>
+Every example in the text runs against the database, every exercise is graded by tests,
+and the labs show the planner and transactions from the inside.
 </p>
 
 <p align="center">
@@ -17,124 +19,129 @@ laboratórios mostram o planner e as transações por dentro.
   <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 18">
 </p>
 
-![Tela de boas-vindas](docs/screenshots/boas-vindas.png)
+![Welcome screen](docs/screenshots/welcome.png)
 
-## O que tem dentro
+## What's inside
 
-- **Guia completo:** 33 capítulos em 8 partes, do modelo relacional ao storage, MVCC e OLAP. São 356 seções com exemplos executáveis, exercícios no meio do texto, perguntas e figuras.
-- **34 exercícios** em 4 módulos, corrigidos por testes automáticos. Quando um teste falha, o app mostra lado a lado o resultado esperado e o obtido.
-- **Editor de consultas** ligado ao banco `loja`, com histórico e o esquema sempre à mão.
-- **Plano de execução:** o `EXPLAIN ANALYZE` desenhado como árvore, com índices e parâmetros do planner que você liga e desliga.
-- **Lab de concorrência:** duas sessões reais disputando as mesmas linhas, com locks detectados ao vivo.
-- **Esquema da loja:** tabelas, colunas, índices e constraints lidos do catálogo, mais um diagrama.
+- **A complete guide:** 33 chapters in 8 parts, from the relational model to storage, MVCC and OLAP. 356 sections with runnable examples, exercises inside the text, questions and figures.
+- **34 exercises** in 4 modules, graded by automated tests. When a test fails, the app shows the expected and the actual result side by side.
+- **Query editor** connected to the `loja` database, with history and the schema always at hand.
+- **Execution plan:** `EXPLAIN ANALYZE` drawn as a tree, with indexes and planner settings you can switch on and off.
+- **Concurrency lab:** two real sessions fighting over the same rows, with locks detected live.
+- **Store schema:** tables, columns, indexes and constraints read from the catalog, plus a diagram.
 
-Todo o conteúdo está em português.
+The app is bilingual: interface and content in English and Brazilian Portuguese (in Portuguese it is called *SQL a fundo*). On first launch it follows the first macOS language (Portuguese in any region gives Portuguese, anything else English). The **Language** menu switches on the spot, without relaunching, and remembers the choice. The example database, `loja` (Portuguese for "store"), keeps its Portuguese table and column names in both languages, because the SQL in the examples and exercises is the same; in English, the schema screen says what each table holds. Progress is shared too.
 
-## Capítulos
+## Chapters
 
-O texto é escrito para ser lido, não só consultado. Os títulos usam a fonte do sistema, e o corpo usa serifa numa coluna estreita de leitura. Os blocos de código, as figuras e as tabelas ocupam a largura toda.
+The text is written to be read, not just looked up. Headings use the system font and the body uses a serif in a narrow reading column. Code blocks, figures and tables take the full width.
 
-![Capítulo 1, Modelo relacional](docs/screenshots/capitulo.png)
+![Chapter 1, The relational model](docs/screenshots/chapter.png)
 
-O painel da direita mostra as seções do capítulo e os exercícios que acompanham o texto. Cada exemplo tem os botões **Executar** e **Explicar plano**. Por padrão ele roda dentro de uma transação desfeita ao final, então nada que você testar estraga o banco. Os capítulos que precisam de tabelas próprias rodam no próprio schema, com a `loja` logo atrás no `search_path`.
+The right-hand panel lists the chapter's sections and the exercises that go with the text. Every example has **Run** and **Explain plan** buttons. By default it runs inside a transaction that is rolled back at the end, so nothing you try can break the database. Chapters that need their own tables run in their own schema, with `loja` right behind it on the `search_path`.
 
-| Parte | Capítulos |
+| Part | Chapters |
 | --- | --- |
-| Fundamentos | Modelo relacional, DDL, DML, a ordem lógica de execução |
-| Consultas avançadas | JOINs, agregação, subqueries e CTEs, window functions, operações de conjunto, JSONB, arrays, busca textual e ranges |
-| Modelagem | Normalização, padrões de modelagem, antipatterns |
-| Performance | Índices, o planner e o EXPLAIN, otimização prática, particionamento e sharding |
-| Concorrência e transações | ACID e níveis de isolamento, MVCC, locks |
-| Internals de um SGBD | O caminho de uma query, storage (páginas, heap, TOAST, WAL), B+tree, LSM e colunar, algoritmos de join, o catálogo do sistema |
-| Programabilidade e operação | Funções, procedures e triggers, views, segurança, migrations sem downtime, replicação e backup, SQL na aplicação |
-| Ecossistema | Dialetos (PostgreSQL, MySQL, SQLite, SQL Server), o mundo analítico (OLAP) |
+| Fundamentals | The relational model, DDL, DML, the logical order of execution |
+| Advanced queries | JOINs, aggregation, subqueries and CTEs, window functions, set operations, JSONB, arrays, full-text search and ranges |
+| Modeling | Normalization, modeling patterns, antipatterns |
+| Performance | Indexes, the planner and EXPLAIN, practical optimization, partitioning and sharding |
+| Concurrency and transactions | ACID and isolation levels, MVCC, locks |
+| DBMS internals | The life of a query, storage (pages, heap, TOAST, WAL), B+trees, LSM and columnar, join algorithms, the system catalog |
+| Programmability and operations | Functions, procedures and triggers, views, security, zero-downtime migrations, replication and backup, SQL in the application |
+| Ecosystem | Dialects (PostgreSQL, MySQL, SQLite, SQL Server), the analytical world (OLAP) |
 
-## Exercícios
+## Exercises
 
-Cada exercício traz o enunciado, as colunas esperadas, até três dicas e a solução. **⌘↩** roda os testes. Cada teste começa de uma cópia nova do banco, feita a partir de um template, e compara o resultado da sua última consulta com o da solução.
+Each exercise comes with the task, the expected columns, up to three hints and the solution. **⌘↩** runs the tests. Every test starts from a fresh copy of the database, made from a template, and compares the result of your last query with the solution's.
 
-![Exercício com um teste falhando](docs/screenshots/exercicio.png)
+![Exercise with a failing test](docs/screenshots/exercise.png)
 
-Quando um teste falha, o app explica por quê ("12 linhas; o esperado são 8") e mostra as duas tabelas lado a lado. A aba **Experimentar** roda o código livremente e mostra o plano.
+When a test fails, the app explains why ("12 rows; 8 expected") and shows both tables side by side. The **Try it** tab runs the code freely and shows the plan.
 
-## Editor de consultas
+## Query editor
 
-Um editor de SQL com destaque de sintaxe, ligado ao banco `loja`. Você escolhe entre desfazer tudo ao final ou gravar com `COMMIT`. O painel lista as tabelas com as colunas e as chaves, e guarda o histórico do que foi executado.
+A SQL editor with syntax highlighting, connected to the `loja` database. You choose between rolling everything back at the end or keeping it with `COMMIT`. The side panel lists the tables with their columns and keys, and keeps a history of what you ran.
 
-![Editor de consultas](docs/screenshots/editor.png)
+![Query editor](docs/screenshots/editor.png)
 
-## Plano de execução
+## Execution plan
 
-O `EXPLAIN (ANALYZE, BUFFERS)` vira uma árvore lida de dentro para fora. Cada nó mostra as linhas estimadas e as reais e o tempo acumulado. No painel dá para desligar índices um a um e mexer em `work_mem`, `random_page_cost` e nos `enable_*` do planner, para ver o plano mudar. Tudo roda numa transação desfeita ao final.
+`EXPLAIN (ANALYZE, BUFFERS)` becomes a tree you read from the inside out. Each node shows the estimated and actual rows and the cumulative time. In the panel you can turn indexes off one by one and change `work_mem`, `random_page_cost` and the planner's `enable_*` settings, and watch the plan change. Everything runs in a transaction that is rolled back at the end.
 
-![Plano de execução](docs/screenshots/plano.png)
+![Execution plan](docs/screenshots/plan.png)
 
-## Lab de concorrência
+## Concurrency lab
 
-Duas conexões reais ao Postgres executam um roteiro passo a passo: venda do mesmo produto, atualização perdida, leitura não repetível, write skew e deadlock. Cada roteiro roda nos três níveis de isolamento. Quando uma sessão trava, o app descobre quem segura o lock com `pg_blocking_pids` e mostra as versões da linha lidas com `pageinspect` (`xmin`, `xmax`, `ctid`). No modo **Livre** você escreve os comandos das duas sessões. Ao terminar, os valores originais são restaurados.
+Two real connections to Postgres run a script step by step: selling the same product, a lost update, a non-repeatable read, write skew and a deadlock. Each script runs at all three isolation levels. When a session blocks, the app finds out who holds the lock with `pg_blocking_pids` and shows the row versions read with `pageinspect` (`xmin`, `xmax`, `ctid`). In **Free** mode you write both sessions' statements yourself. When you finish, the original values are restored.
 
-![Lab de concorrência com a sessão B esperando o lock](docs/screenshots/concorrencia.png)
+![Concurrency lab with session B waiting for a lock](docs/screenshots/concurrency.png)
 
-## Esquema da loja
+## Store schema
 
-As 8 tabelas do banco de exemplo, lidas do catálogo: colunas, tipos, chaves, índices com o DDL, constraints e o tamanho em disco. Também há um diagrama das relações e o `SELECT` pronto para copiar.
+The 8 tables of the example database, read from the catalog: columns, types, keys, indexes with their DDL, constraints and size on disk. There is also a diagram of the relationships and a ready-to-copy `SELECT`.
 
-![Esquema da loja](docs/screenshots/esquema.png)
+![Store schema](docs/screenshots/schema.png)
 
-## Como rodar
+## How to run
 
-Requisitos: macOS 26 ou mais novo, Apple Silicon, Xcode 26 (ou o toolchain do Swift 6) e o PostgreSQL 18 do Homebrew.
+Requirements: macOS 26 or newer, Apple Silicon, Xcode 26 (or the Swift 6 toolchain) and PostgreSQL 18 from Homebrew.
 
 ```bash
 brew install postgresql@18
 ```
 
 ```bash
-git clone https://github.com/spider8/sql-a-fundo.git
+git clone https://github.com/spider8/learn-sql.git
 ```
 
 ```bash
-cd sql-a-fundo && ./build.sh run
+cd learn-sql && ./build.sh run
 ```
 
-O `build.sh` compila em release e monta `build/SQL a fundo.app`. Com `run`, ele também abre o app. Dá para abrir direto numa tela, por exemplo `./build.sh run -route chapter:c15` ou `-route plan`, forçar a aparência com `-appearance light` e o tamanho da janela com `-window 1160x680` (o mínimo). `-test` abre a tela já em uso, com o progresso num arquivo temporário: `-route exercise:estoque-baixo -test solution` (ou `starter`, ou um arquivo `.sql`) roda os testes, `-route editor -test run` executa a consulta e `-route concurrency -test 4` anda quatro passos do roteiro.
+`build.sh` builds in release mode and assembles `build/Learn SQL.app` (a Finder in Portuguese shows it as SQL a fundo). With `run`, it also opens the app. `-lang en` or `-lang pt` picks the language for that run only. You can open straight into a screen, for example `./build.sh run -route chapter:c15` or `-route plan`, force the appearance with `-appearance light` and the window size with `-window 1160x680` (the minimum). `-test` opens the screen already in use, with progress in a temporary file: `-route exercise:estoque-baixo -test solution` (or `starter`, or a `.sql` file) runs the tests, `-route editor -test run` runs the query and `-route concurrency -test 4` steps the script forward four times.
 
-Na primeira vez, o app cria um cluster próprio em `~/Library/Application Support/SQLaFundo`. O servidor escuta só num socket Unix, sem porta TCP, e não interfere em outro Postgres que você tenha instalado. Depois ele carrega o banco `loja` e as extensões, mostrando o progresso na barra. Ao fechar o app, o servidor é desligado.
+On first launch the app creates its own cluster in `~/Library/Application Support/SQLaFundo`. The server listens only on a Unix socket, with no TCP port, and does not interfere with any other Postgres you have installed. It then loads the `loja` database and the extensions, showing the progress in the sidebar. When you quit the app, the server shuts down.
 
-O progresso (código de exercícios e exemplos, respostas, capítulos lidos) fica em `progresso.json`, na mesma pasta. Para começar de novo, o menu **SQL a fundo › Zerar o progresso…** apaga tudo depois de confirmar; o banco `loja` tem o seu próprio **Banco › Restaurar o banco loja…**.
+Progress (exercise and example code, answers, chapters read) is kept in `progresso.json` in the same folder, and is the same in both languages. To start over, **Learn SQL › Reset Progress…** erases it after asking; the `loja` database has its own **Database › Reset the loja Database…**.
 
-### Testes
+### Tests
 
 ```bash
 swift test
 ```
 
-Os testes sobem um Postgres de verdade. Eles conferem a divisão de scripts em comandos, a comparação de resultados, erros e cancelamento. Também verificam que a solução de cada exercício passa em todos os testes, e que o código inicial, uma resposta que não faz nada e 86 respostas erradas plausíveis não passam. Os 1.451 exemplos do guia rodam um a um: sem erro, ou com o erro que o exemplo anuncia. Levam cerca de dois minutos e meio. Não abra o app enquanto eles rodam: os dois usam o mesmo servidor e o mesmo banco de correção.
+The tests start a real Postgres. They cover splitting scripts into statements, comparing results, errors and cancellation. They also check, in both languages, that every exercise's solution passes all its tests and that the starter code does not; an answer that does nothing and 86 plausible wrong answers are refused as well. The guide's 1,451 examples run one by one: without an error, or with the error the example announces. Other tests check that the English guide has the same chapters, blocks, ids and SQL as the Portuguese one. They take about five minutes. Don't open the app while they run: both use the same server and the same grading database.
 
-## Como é feito
+## How it's built
 
-- **SwiftUI** com a linguagem visual do macOS 26: `NavigationSplitView`, painel lateral translúcido de altura inteira, botões em vidro (`.glass`, `GlassEffectContainer`) e barra de ferramentas transparente.
-- **AppKit** onde o SwiftUI não chega: o editor de código (`NSTextView` com régua de linhas) e o material translúcido do painel.
-- **Ícone** no formato do Icon Composer (`Icon/AppIcon.icon`): três fatias de vidro de um cilindro de banco, cada uma mais estreita e mais funda, da consulta ao disco. O `build.sh` o compila com `actool`.
-- **libpq** chamada direto do Swift (`Sources/CLibPQ`), sem dependências externas.
-- **SQLCore** é a parte testável: servidor, conexões, correção de exercícios e leitura do conteúdo.
-- O conteúdo (guia, exercícios, laboratórios e banco) vem de dois artefatos HTML em `tools/sources/`. O `tools/extract.mjs` os converte nos JSON de `Resources/`:
+- **SwiftUI** with the macOS 26 visual language: `NavigationSplitView`, a full-height translucent sidebar, glass buttons (`.glass`, `GlassEffectContainer`) and a transparent toolbar.
+- **AppKit** where SwiftUI doesn't reach: the code editor (`NSTextView` with a line-number ruler) and the sidebar's translucent material.
+- **Icon** in Icon Composer format (`Icon/AppIcon.icon`): three glass slices of a database cylinder, each narrower and deeper, from the query to the disk. `build.sh` compiles it with `actool`.
+- **libpq** called directly from Swift (`Sources/CLibPQ`), with no external dependencies.
+- **SQLCore** is the testable part: server, connections, exercise grading and content loading.
+- The Portuguese content (guide, exercises, labs and database) comes from two HTML artifacts in `tools/sources/`. `tools/extract.mjs` turns them into the JSON files in `Resources/`:
 
   ```bash
   node tools/extract.mjs
   ```
 
-  O guia de origem foi escrito para o PGlite, um PostgreSQL que roda dentro do navegador. O `tools/native.mjs` troca os trechos que no servidor do app seriam falsos (processos de fundo, `fsync`, `lz4`, extensões, timeouts), sem tocar no HTML.
+  The source guide was written for PGlite, a PostgreSQL that runs inside the browser. `tools/native.mjs` replaces the passages that would be false on the app's server (background processes, `fsync`, `lz4`, extensions, timeouts), without touching the HTML.
+- **The English** does not come from the HTML. Each translated passage lives in `tools/translations/en/`, keyed by its place in the Portuguese structure and stamped with a fingerprint of the text it came from. `tools/i18n.mjs` builds `Resources/en/` by copying the structure, ids and SQL from the Portuguese and swapping only the text. If a Portuguese passage changes (a new correction, a new extraction), its translation goes stale and the English build stops and lists what changed, instead of wiping or misaligning the English. The same tool checks that translated SQL changed only in comments, that tags and inline code are unchanged, and that no Portuguese is left in the English (nor English in the Portuguese interface strings):
+
+  ```bash
+  node tools/i18n.mjs check
+  ```
 
 ```
 Sources/
-  CLibPQ/        módulo de sistema da libpq
-  SQLCore/       Postgres, conexões, correção, modelos do conteúdo
-  SQLAFundo/     o app: capítulos, exercícios e laboratórios
-Resources/       guide.json, exercises.json, labs.json, database.json
-Tests/           testes do SQLCore contra um Postgres real
-tools/           extrator do conteúdo e os HTML de origem
-Icon/            o ícone (.icon com as camadas em SVG) e o script que o compila
+  CLibPQ/        libpq system module
+  SQLCore/       Postgres, connections, grading, content models
+  LearnSQL/      the app: chapters, exercises and labs
+Resources/       database.json, and the content in pt/ and en/ (guide, exercises, labs)
+Tests/           SQLCore tests against a real Postgres
+tools/           content extractor, the source HTML and the English translations
+Icon/            the icon (.icon with SVG layers) and the script that compiles it
 ```
 
-O `gotchas.md` registra as armadilhas encontradas no caminho, do SwiftUI ao Postgres.
+`gotchas.md` records the pitfalls found along the way, from SwiftUI to Postgres.
