@@ -153,8 +153,8 @@ final class SchemaBrowser {
         samples[table] = nil
     }
 
-    static func size(_ bytes: Int64) -> String {
-        ByteCountFormatter.string(fromByteCount: bytes, countStyle: .binary)
+    static func size(_ bytes: Int64, language: AppLanguage) -> String {
+        bytes.formatted(.byteCount(style: .binary).locale(language.locale))
     }
 
     static func selectStatement(_ table: DatabaseInfo.Table) -> String {
@@ -299,7 +299,7 @@ private struct SchemaTableList: View {
                             }
                             Spacer(minLength: 4)
                             if let stats {
-                                Text(SchemaBrowser.size(stats.bytes))
+                                Text(SchemaBrowser.size(stats.bytes, language: lang))
                                     .font(.system(size: 11))
                                     .foregroundStyle(Theme.secondary)
                                     .monospacedDigit()
@@ -334,7 +334,7 @@ private struct SchemaTableDetail: View {
                 Text(table.name).font(.system(size: 18, weight: .bold, design: .monospaced))
                 if let stats {
                     let rows = Numbers.integer(stats.rows, language: lang)
-                    Text(lang.t("\(rows) rows · \(SchemaBrowser.size(stats.bytes)) with indexes and TOAST", "\(rows) linhas · \(SchemaBrowser.size(stats.bytes)) com índices e TOAST"))
+                    Text(lang.t("\(rows) rows · \(SchemaBrowser.size(stats.bytes, language: lang)) with indexes and TOAST", "\(rows) linhas · \(SchemaBrowser.size(stats.bytes, language: lang)) com índices e TOAST"))
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.secondary)
                         .monospacedDigit()
@@ -385,7 +385,7 @@ private struct SchemaTableDetail: View {
                                 HStack {
                                     Text(index.name).font(.system(size: 12, weight: .semibold, design: .monospaced))
                                     Spacer()
-                                    Text(SchemaBrowser.size(index.bytes))
+                                    Text(SchemaBrowser.size(index.bytes, language: lang))
                                         .font(.system(size: 11))
                                         .foregroundStyle(Theme.secondary)
                                         .monospacedDigit()
@@ -526,7 +526,7 @@ struct SchemaInspector: View {
                         fact(lang.t("Tables", "Tabelas"), lang.t("\(tables.count) in public", "\(tables.count) em public"))
                         if !browser.stats.isEmpty {
                             fact(lang.t("Rows", "Linhas"), Numbers.integer(browser.stats.values.map(\.rows).reduce(0, +), language: lang))
-                            fact(lang.t("Size", "Tamanho"), SchemaBrowser.size(browser.stats.values.map(\.bytes).reduce(0, +)))
+                            fact(lang.t("Size", "Tamanho"), SchemaBrowser.size(browser.stats.values.map(\.bytes).reduce(0, +), language: lang))
                         }
                     }
                 }

@@ -336,7 +336,7 @@ private struct HistoryRow: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                     HStack(spacing: 6) {
-                        Text(entry.date.formatted(date: .omitted, time: .standard))
+                        Text(entry.date.formatted(.dateTime.hour().minute().second().locale(lang.locale)))
                         Text(entry.summary).lineLimit(1)
                         if entry.explained { Text(lang.t("· plan", "· plano")) }
                     }
