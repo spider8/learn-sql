@@ -596,17 +596,20 @@ enum WrongAnswers {
 }
 
 extension DatabaseTests {
-    @Test func plausibleWrongAnswersAreRejected() async throws {
-        let book = try ExerciseBook.load(from: ResourceLocator.directory)
+    /// Em português todas as respostas erradas; em inglês, que tem os mesmos testes e o mesmo SQL,
+    /// a primeira de cada exercício, para provar que o corretor recusa nos dois idiomas.
+    @Test(arguments: AppLanguage.allCases) func plausibleWrongAnswersAreRejected(_ lang: AppLanguage) async throws {
+        let book = try ExerciseBook.load(from: ResourceLocator.content(lang))
         #expect(Set(book.exercises.map(\.id)) == Set(WrongAnswers.playground.keys), "todo exercício tem respostas erradas, e só eles")
         var accepted: [String] = []
         for ex in book.exercises {
-            for (n, wrong) in (WrongAnswers.playground[ex.id] ?? []).enumerated() {
+            let wrongs = WrongAnswers.playground[ex.id] ?? []
+            for (n, wrong) in (lang == .pt ? wrongs : Array(wrongs.prefix(1))).enumerated() {
                 var all = true
                 for i in ex.tests.indices where all {
                     // Um índice criado por uma resposta errada muda as estimativas: cópia nova.
                     let c = try Self.grader(fresh: ex.tests[i].check == .plan)
-                    let r = try await c.perform { c in try PlaygroundGrader.run(c, exercise: ex, testIndex: i, code: wrong) }
+                    let r = try await c.perform { c in try PlaygroundGrader.run(c, exercise: ex, testIndex: i, code: wrong, language: lang) }
                     all = r.passed
                 }
                 if all { accepted.append("\(ex.id) #\(n + 1)") }
@@ -619,7 +622,7 @@ extension DatabaseTests {
     /// precisa recusar: o editor como veio, uma resposta que não faz nada e, quando o resultado
     /// tem linhas, o mesmo resultado sem a primeira.
     @Test func guideChecksRejectDoingNothing() async throws {
-        let guide = try Guide.load(from: ResourceLocator.directory)
+        let guide = try Guide.load(from: ResourceLocator.content(.pt))
         let items = guide.chapters.flatMap { ch in
             ch.exercises.filter { $0.check != .none }.map { (ex: $0, searchPath: Self.searchPath(forChapter: ch.id)) }
         }
@@ -671,10 +674,24 @@ extension DatabaseTests {
 extension DatabaseTests {
     /// Os exemplos são os fatos que o texto afirma: cada um roda sem erro no PostgreSQL do app,
     /// salvo os que existem para mostrar um erro, e esses terminam no SQLSTATE anunciado.
-    @Test func guideExamplesRunAsAnnounced() async throws {
-        let guide = try Guide.load(from: ResourceLocator.directory)
+    /// Em inglês o SQL é o mesmo, salvo comentários e algum literal que é texto: rodam de novo
+    /// só os exemplos de capítulos em que um exemplo em inglês difere além dos comentários.
+    @Test(arguments: AppLanguage.allCases) func guideExamplesRunAsAnnounced(_ lang: AppLanguage) async throws {
+        let guide = try Guide.load(from: ResourceLocator.content(lang))
+        let portuguese = try Guide.load(from: ResourceLocator.content(.pt))
+        var ptSQL: [String: String] = [:]
+        for block in portuguese.chapters.flatMap({ $0.sections.flatMap(\.blocks) }) {
+            if case .example(let ex) = block { ptSQL[ex.id] = ex.sql }
+        }
         var surprises: [String] = []
         for ch in guide.chapters {
+            if lang == .en {
+                let differs = ch.sections.flatMap(\.blocks).contains { block in
+                    guard case .example(let ex) = block else { return false }
+                    return SQLText.code(ex.sql) != SQLText.code(ptSQL[ex.id] ?? "")
+                }
+                guard differs else { continue }
+            }
             // Exemplos que gravam mudam o banco para os seguintes do mesmo capítulo, como no app.
             let c = try Self.grader(fresh: true)
             let searchPath = Self.searchPath(forChapter: ch.id)
@@ -697,9 +714,9 @@ extension DatabaseTests {
     }
 
     /// Links internos do texto ("#c04", "#c04-5") apontam para capítulos e seções que existem.
-    @Test func crossReferencesResolve() throws {
-        let guide = try Guide.load(from: ResourceLocator.directory)
-        let data = try Data(contentsOf: ResourceLocator.directory.appendingPathComponent("guide.json"))
+    @Test(arguments: AppLanguage.allCases) func crossReferencesResolve(_ lang: AppLanguage) throws {
+        let guide = try Guide.load(from: ResourceLocator.content(lang))
+        let data = try Data(contentsOf: ResourceLocator.content(lang).appendingPathComponent("guide.json"))
         let text = String(decoding: data, as: UTF8.self)
         let sections = Set(guide.chapters.flatMap { $0.sections.map(\.id) })
         let chapters = Set(guide.chapters.map(\.id))

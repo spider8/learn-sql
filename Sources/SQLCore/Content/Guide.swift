@@ -153,7 +153,7 @@ public indirect enum GuideBlock: Decodable, Sendable, Hashable {
         case "quiz": self = .quiz(try single.decode(GuideQuiz.self))
         case "lab": self = .lab(id: try c.decode(String.self, forKey: .id), title: try c.decode(String.self, forKey: .title))
         case let other:
-            throw DecodingError.dataCorruptedError(forKey: .type, in: c, debugDescription: "bloco desconhecido: \(other)")
+            throw DecodingError.dataCorruptedError(forKey: .type, in: c, debugDescription: "unknown block: \(other)")
         }
     }
 }

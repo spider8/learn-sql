@@ -64,7 +64,7 @@ import Testing
 }
 
 @Suite struct ContentTests {
-    let dir = ResourceLocator.directory
+    let dir = ResourceLocator.content(.pt)
 
     @Test func guideLoads() throws {
         let g = try Guide.load(from: dir)
@@ -79,7 +79,7 @@ import Testing
         #expect(book.exercises.count == 34)
         let labs = try LabRecording.loadAll(from: dir)
         #expect(labs.count == 31)
-        let db = try DatabaseInfo.load(from: dir)
+        let db = try DatabaseInfo.load(from: ResourceLocator.directory)
         #expect(db.storeTables.count == 8)
         // Todo trecho de manual citado por um exercício existe no guia.
         let g = try Guide.load(from: dir)

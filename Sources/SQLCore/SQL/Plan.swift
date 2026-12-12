@@ -87,13 +87,42 @@ public struct Plan: Hashable, Sendable {
         self.json = json
     }
 
-    private static let detailKeys: [(String, String)] = [
-        ("Sort Key", "ordem"), ("Group Key", "chave"), ("Hash Cond", "hash"), ("Merge Cond", "merge"),
-        ("Index Cond", "índice"), ("Recheck Cond", "recheck"), ("Join Filter", "filtro do join"), ("Filter", "filtro"),
-        ("Sort Method", "método"), ("Rows Removed by Filter", "descartadas pelo filtro"), ("Heap Fetches", "leituras no heap"),
-        ("Workers Launched", "workers"), ("Peak Memory Usage", "memória (kB)"), ("Batches", "lotes"), ("Hash Buckets", "buckets"),
-        ("Sort Space Used", "espaço do sort (kB)"), ("Sort Space Type", "onde ordenou"), ("CTE Name", "CTE"), ("Subplan Name", "subplano"),
+    private static let detailKeys: [(key: String, en: String, pt: String)] = [
+        ("Sort Key", "sort key", "ordem"),
+        ("Group Key", "group key", "chave"),
+        ("Hash Cond", "hash cond", "hash"),
+        ("Merge Cond", "merge cond", "merge"),
+        ("Index Cond", "index cond", "índice"),
+        ("Recheck Cond", "recheck", "recheck"),
+        ("Join Filter", "join filter", "filtro do join"),
+        ("Filter", "filter", "filtro"),
+        ("Sort Method", "sort method", "método"),
+        ("Rows Removed by Filter", "rows removed by filter", "descartadas pelo filtro"),
+        ("Heap Fetches", "heap fetches", "leituras no heap"),
+        ("Workers Launched", "workers", "workers"),
+        ("Peak Memory Usage", "peak memory (kB)", "memória (kB)"),
+        ("Batches", "batches", "lotes"),
+        ("Hash Buckets", "buckets", "buckets"),
+        ("Sort Space Used", "sort space (kB)", "espaço do sort (kB)"),
+        ("Sort Space Type", "sort space type", "onde ordenou"),
+        ("CTE Name", "CTE", "CTE"),
+        ("Subplan Name", "subplan", "subplano"),
     ]
+
+    public static func details(for node: PlanNode, language: AppLanguage) -> [(label: String, value: String)] {
+        var out: [(String, String)] = []
+        for entry in detailKeys {
+            guard let v = node.raw[entry.key] else { continue }
+            let label = language == .en ? entry.en : entry.pt
+            switch v {
+            case .string(let s): out.append((label, s))
+            case .number(let n): out.append((label, n.rounded() == n ? String(Int(n)) : String(n)))
+            case .array(let a): out.append((label, a.compactMap(\.string).joined(separator: ", ")))
+            default: break
+            }
+        }
+        return out
+    }
 
     private static func node(_ o: [String: JSONValue], _ counter: inout Int) -> PlanNode {
         let id = counter
@@ -101,12 +130,12 @@ public struct Plan: Hashable, Sendable {
         func str(_ k: String) -> String? { o[k]?.string }
         func num(_ k: String) -> Double? { o[k]?.number }
         var details: [(String, String)] = []
-        for (key, label) in detailKeys {
-            guard let v = o[key] else { continue }
+        for entry in detailKeys {
+            guard let v = o[entry.key] else { continue }
             switch v {
-            case .string(let s): details.append((label, s))
-            case .number(let n): details.append((label, n.rounded() == n ? String(Int(n)) : String(n)))
-            case .array(let a): details.append((label, a.compactMap(\.string).joined(separator: ", ")))
+            case .string(let s): details.append((entry.en, s))
+            case .number(let n): details.append((entry.en, n.rounded() == n ? String(Int(n)) : String(n)))
+            case .array(let a): details.append((entry.en, a.compactMap(\.string).joined(separator: ", ")))
             default: break
             }
         }

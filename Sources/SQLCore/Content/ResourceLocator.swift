@@ -5,10 +5,15 @@ public enum ResourceLocator {
     /// (testes, `swift run`).
     public static var directory: URL {
         if let bundled = Bundle.main.resourceURL,
-           FileManager.default.fileExists(atPath: bundled.appendingPathComponent("guide.json").path) {
+           FileManager.default.fileExists(atPath: bundled.appendingPathComponent("database.json").path) {
             return bundled
         }
         return repositoryResources
+    }
+
+    /// O conteúdo do curso num idioma: `Resources/en` ou `Resources/pt` (guia, exercícios, labs).
+    public static func content(_ language: AppLanguage) -> URL {
+        directory.appendingPathComponent(language.rawValue)
     }
 
     static var repositoryResources: URL {
@@ -16,7 +21,7 @@ public enum ResourceLocator {
             .deletingLastPathComponent() // Content
             .deletingLastPathComponent() // SQLCore
             .deletingLastPathComponent() // Sources
-            .deletingLastPathComponent() // raiz
+            .deletingLastPathComponent() // root
             .appendingPathComponent("Resources")
     }
 }

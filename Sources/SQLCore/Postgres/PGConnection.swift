@@ -68,11 +68,13 @@ public final class PGConnection: @unchecked Sendable {
     private let cancelHandle: OpaquePointer?
     public let backendPID: Int32
 
-    public init(socketDirectory: String, port: Int, database: String, user: String = "postgres", applicationName: String = "SQL a fundo") throws {
+    public init(socketDirectory: String, port: Int, database: String, user: String = "postgres", applicationName: String = "Learn SQL") throws {
         let keys = ["host", "port", "dbname", "user", "application_name", "options", "client_encoding"]
         let values = [socketDirectory, String(port), database, user, applicationName, "-c TimeZone=America/Sao_Paulo", "UTF8"]
         let c: OpaquePointer? = withCStrings(keys) { k in withCStrings(values) { v in PQconnectdbParams(k, v, 0) } }
-        guard let c else { throw PGError(message: "Sem memória para abrir a conexão.") }
+        guard let c else {
+            throw PGError(message: AppLanguage.current.t("Out of memory opening connection.", "Sem memória para abrir a conexão."))
+        }
         guard PQstatus(c) == CONNECTION_OK else {
             let message = String(cString: PQerrorMessage(c)).trimmingCharacters(in: .whitespacesAndNewlines)
             PQfinish(c)
@@ -133,9 +135,16 @@ public final class PGConnection: @unchecked Sendable {
             return (Self.read(res), seen)
         case PGRES_COPY_IN, PGRES_COPY_OUT, PGRES_COPY_BOTH:
             // COPY FROM STDIN / TO STDOUT precisa de um cliente como o psql; aqui encerramos a cópia.
-            PQputCopyEnd(conn, "COPY por STDIN/STDOUT não é suportado neste app")
+            let lang = AppLanguage.current
+            PQputCopyEnd(conn, lang.t("COPY via STDIN/STDOUT is not supported in this app", "COPY por STDIN/STDOUT não é suportado neste app"))
             while let r = PQgetResult(conn) { PQclear(r) }
-            throw PGError(code: "0A000", message: "COPY … FROM STDIN e TO STDOUT só funcionam num cliente como o psql. Use COPY com um arquivo ou INSERT.")
+            throw PGError(
+                code: "0A000",
+                message: lang.t(
+                    "COPY … FROM STDIN and TO STDOUT only work in a client like psql. Use COPY with a file or INSERT.",
+                    "COPY … FROM STDIN e TO STDOUT só funcionam num cliente como o psql. Use COPY com um arquivo ou INSERT."
+                )
+            )
         default:
             throw Self.error(res)
         }

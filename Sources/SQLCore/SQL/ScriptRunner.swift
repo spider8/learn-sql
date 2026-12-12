@@ -104,7 +104,7 @@ public enum ScriptRunner {
     /// EXPLAIN ANALYZE. É o "Experimentar" dos exercícios e o editor de consultas.
     public static func tryRun(_ c: PGConnection, _ sql: String, searchPath: String = "public", prep: String = "", setup: String = "",
                               explain: Bool = true, analyzeOptions: String = "ANALYZE, BUFFERS", limit: Int = displayLimit,
-                              timeoutMs: Int? = nil) throws -> ScriptRun {
+                              timeoutMs: Int? = nil, language: AppLanguage = .en) throws -> ScriptRun {
         let all = SQLText.split(sql)
         let stmts = all.filter { !SQLText.isTxControl($0.text) }
         var res = ScriptRun()
@@ -122,7 +122,7 @@ public enum ScriptRunner {
             if !prep.isEmpty { try execScript(c, prep) }
             if !setup.isEmpty { try execScript(c, setup) }
         } catch let e as PGError {
-            res.internalError = "A preparação do cenário falhou: \(e.message)"
+            res.internalError = language.t("Scenario setup failed: \(e.message)", "A preparação do cenário falhou: \(e.message)")
             return res
         }
         var lastQuery: String?

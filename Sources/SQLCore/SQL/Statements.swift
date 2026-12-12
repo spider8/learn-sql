@@ -176,6 +176,59 @@ public enum SQLText {
             .replacingOccurrences(of: #"/\*[\s\S]*?\*/"#, with: "", options: .regularExpression)
     }
 
+    /// O código sem comentários e com cada sequência de espaços fora de literais virando um
+    /// espaço só. Dois scripts com o mesmo `code` só diferem em comentários e diagramação: é o que
+    /// garante que o SQL do inglês é o mesmo do português. O corpo entre `$$` conta como código.
+    public static func code(_ sql: String) -> String {
+        let s = Array(sql.unicodeScalars)
+        var out = String.UnicodeScalarView()
+        var i = 0
+        var pendingSpace = false
+        func emit(_ range: Range<Int>) {
+            if pendingSpace, !out.isEmpty { out.append(" ") }
+            pendingSpace = false
+            out.append(contentsOf: s[range])
+        }
+        while i < s.count {
+            let c = s[i]
+            let next: Unicode.Scalar? = i + 1 < s.count ? s[i + 1] : nil
+            if c.properties.isWhitespace { pendingSpace = true; i += 1; continue }
+            if c == "-", next == "-" {
+                while i < s.count, s[i] != "\n" { i += 1 }
+                pendingSpace = true
+                continue
+            }
+            if c == "/", next == "*" {
+                var depth = 1
+                i += 2
+                while i < s.count, depth > 0 {
+                    if s[i] == "/", i + 1 < s.count, s[i + 1] == "*" { depth += 1; i += 2 }
+                    else if s[i] == "*", i + 1 < s.count, s[i + 1] == "/" { depth -= 1; i += 2 }
+                    else { i += 1 }
+                }
+                pendingSpace = true
+                continue
+            }
+            if c == "'" || c == "\"" {
+                var j = i + 1
+                while j < s.count {
+                    if s[j] == c { if j + 1 < s.count, s[j + 1] == c { j += 2; continue }; j += 1; break }
+                    j += 1
+                }
+                emit(i..<min(j, s.count))
+                i = j
+                continue
+            }
+            var j = i + 1
+            while j < s.count, !s[j].properties.isWhitespace, s[j] != "'", s[j] != "\"",
+                  !(s[j] == "-" && j + 1 < s.count && s[j + 1] == "-"),
+                  !(s[j] == "/" && j + 1 < s.count && s[j + 1] == "*") { j += 1 }
+            emit(i..<j)
+            i = j
+        }
+        return String(out)
+    }
+
     /// Linha e coluna (contando de 1) de um deslocamento UTF-16.
     public static func lineColumn(_ src: String, offset: Int) -> (line: Int, column: Int) {
         let ns = src as NSString

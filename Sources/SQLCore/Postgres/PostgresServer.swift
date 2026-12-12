@@ -14,11 +14,15 @@ public final class PostgresServer: Sendable {
         case command(String, String)
 
         public var errorDescription: String? {
+            let lang = AppLanguage.current
             switch self {
             case .notInstalled:
-                "PostgreSQL 18 não encontrado. Instale com: brew install postgresql@18"
+                return lang.t(
+                    "PostgreSQL 18 not found. Install with: brew install postgresql@18",
+                    "PostgreSQL 18 não encontrado. Instale com: brew install postgresql@18"
+                )
             case .command(let what, let output):
-                "\(what) falhou: \(output)"
+                return lang.t("\(what) failed: \(output)", "\(what) falhou: \(output)")
             }
         }
     }
@@ -40,6 +44,7 @@ public final class PostgresServer: Sendable {
     }
 
     public static var defaultRoot: URL {
+        // A pasta guarda o nome original do app: trocá-la perderia o progresso e os dados do aluno.
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("SQLaFundo")
     }
 
@@ -74,7 +79,7 @@ public final class PostgresServer: Sendable {
     /// map só mudam quando um exemplo pede). Com o mesmo ambiente, os planos saem iguais aos do
     /// texto. wal_keep_size segura a faixa de WAL que o capítulo 22 lê.
     private func configure() throws {
-        let admin = try connect(database: "postgres", applicationName: "SQL a fundo · admin")
+        let admin = try connect(database: "postgres", applicationName: "Learn SQL · admin")
         let settings = [
             ("autovacuum", "off"),
             ("jit", "off"),
@@ -123,7 +128,7 @@ public final class PostgresServer: Sendable {
         try? FileManager.default.removeItem(at: dataDirectory)
     }
 
-    public func connect(database: String, applicationName: String = "SQL a fundo") throws -> PGConnection {
+    public func connect(database: String, applicationName: String = "Learn SQL") throws -> PGConnection {
         try PGConnection(socketDirectory: socketDirectory.path, port: port, database: database, applicationName: applicationName)
     }
 

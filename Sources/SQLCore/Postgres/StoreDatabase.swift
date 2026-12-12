@@ -13,33 +13,37 @@ public final class StoreDatabase: Sendable {
 
     public let server: PostgresServer
     public let info: DatabaseInfo
+    /// Só para as mensagens de progresso e de erro.
+    public let language: AppLanguage
 
-    public init(server: PostgresServer, info: DatabaseInfo) {
+    public init(server: PostgresServer, info: DatabaseInfo, language: AppLanguage = .en) {
         self.server = server
         self.info = info
+        self.language = language
     }
 
     /// Sobe o servidor e garante o modelo e a cópia. `progress` recebe o passo e a fração feita.
     /// Devolve os capítulos cujo setup falhou (o resto do guia funciona sem eles).
     @discardableResult
     public func prepare(progress: @Sendable (String, Double) -> Void = { _, _ in }) throws -> [String: String] {
-        progress("Iniciando o PostgreSQL", 0)
+        let lang = language
+        progress(lang.t("Starting PostgreSQL", "Iniciando o PostgreSQL"), 0)
         try server.start()
-        let admin = try server.connect(database: "postgres", applicationName: "SQL a fundo · admin")
+        let admin = try server.connect(database: "postgres", applicationName: "\(lang.appName) · admin")
         let marker = try admin.execNow("""
             SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = '\(Self.template)'
             """).result.rows.first?.first ?? nil
         let current = marker?.hasPrefix(templateMarker) == true
-        let failures = current ? Self.decodeFailures(marker ?? "") : try buildTemplate(admin, progress: progress)
-        let lojaExists = try admin.execNow("SELECT 1 FROM pg_database WHERE datname = '\(Self.name)'").result.rows.count == 1
-        if !current || !lojaExists {
-            progress("Copiando o banco loja", 0.97)
+        let failures = current ? decodeFailures(marker ?? "") : try buildTemplate(admin, progress: progress)
+        let dbExists = try admin.execNow("SELECT 1 FROM pg_database WHERE datname = '\(Self.name)'").result.rows.count == 1
+        if !current || !dbExists {
+            progress(lang.t("Copying the \(Self.name) database", "Copiando o banco \(Self.name)"), 0.97)
             try copyTemplate(to: Self.name, admin)
         } else {
             try refreshWALRanges(in: Self.name)
         }
         try copyTemplate(to: Self.gradingName, admin)
-        progress("Pronto", 1)
+        progress(lang.t("Ready", "Pronto"), 1)
         return failures
     }
 
@@ -55,12 +59,12 @@ public final class StoreDatabase: Sendable {
         try copyTemplate(to: Self.gradingName)
     }
 
-    public func connect(_ purpose: String, database: String = StoreDatabase.name) throws -> PGConnection {
-        try server.connect(database: database, applicationName: "SQL a fundo · \(purpose)")
+    public func connect(_ purpose: String, database: String? = nil) throws -> PGConnection {
+        try server.connect(database: database ?? Self.name, applicationName: "\(language.appName) · \(purpose)")
     }
 
     private func copyTemplate(to database: String, _ admin: PGConnection? = nil) throws {
-        let admin = try admin ?? server.connect(database: "postgres", applicationName: "SQL a fundo · admin")
+        let admin = try admin ?? server.connect(database: "postgres", applicationName: "\(language.appName) · admin")
         try admin.execNow("DROP DATABASE IF EXISTS \(database) WITH (FORCE)")
         // FILE_COPY copia os arquivos sem passar os ~350 MB pelo WAL.
         try admin.execNow("CREATE DATABASE \(database) TEMPLATE \(Self.template) STRATEGY FILE_COPY")
@@ -75,7 +79,7 @@ public final class StoreDatabase: Sendable {
     private func refreshWALRanges(in database: String) throws {
         let walSetups = info.setups.filter { $0.value.contains("pg_switch_wal()") }
         guard !walSetups.isEmpty else { return }
-        let db = try connect("preparo", database: database)
+        let db = try connect("setup", database: database)
         for (schema, setup) in walSetups.sorted(by: { $0.key < $1.key }) {
             let statements = Self.statements(ofSetup: setup, schema: schema)
             guard let first = statements.firstIndex(where: { $0.contains("pg_switch_wal()") }) else { continue }
@@ -85,7 +89,13 @@ public final class StoreDatabase: Sendable {
             let script = "TRUNCATE \(filled.sorted().joined(separator: ", "));\n" + replay.joined(separator: ";\n")
             let run = try ScriptRunner.run(db, script, searchPath: "\(schema), public", mode: .raw)
             if let e = run.error {
-                throw PGError(code: e.code, message: "Regravar o WAL do \(schema) falhou: \(e.message)")
+                throw PGError(
+                    code: e.code,
+                    message: language.t(
+                        "Replaying WAL for \(schema) failed: \(e.message)",
+                        "Regravar o WAL do \(schema) falhou: \(e.message)"
+                    )
+                )
             }
         }
     }
@@ -117,7 +127,8 @@ public final class StoreDatabase: Sendable {
     }
 
     private func buildTemplate(_ admin: PGConnection, progress: @Sendable (String, Double) -> Void) throws -> [String: String] {
-        progress("Criando o banco loja", 0.02)
+        let lang = language
+        progress(lang.t("Creating the \(Self.name) database", "Criando o banco \(Self.name)"), 0.02)
         if try admin.execNow("SELECT 1 FROM pg_database WHERE datname = '\(Self.template)'").result.rows.count == 1 {
             try admin.execNow("ALTER DATABASE \(Self.template) IS_TEMPLATE false")
             try admin.execNow("DROP DATABASE \(Self.template) WITH (FORCE)")
@@ -126,14 +137,18 @@ public final class StoreDatabase: Sendable {
         var failures: [String: String] = [:]
         do {
             // Num bloco para a conexão fechar antes do COMMENT: um template não é copiado com gente conectada.
-            let db = try server.connect(database: Self.template, applicationName: "SQL a fundo · preparo")
-            progress("Instalando extensões", 0.05)
+            let db = try server.connect(database: Self.template, applicationName: "\(lang.appName) · setup")
+            progress(lang.t("Installing extensions", "Instalando extensões"), 0.05)
             try check(ScriptRunner.run(db, info.bootstrap, mode: .raw), "bootstrap")
-            progress("Carregando os dados da loja", 0.1)
+            progress(lang.t("Loading \(Self.name) data", "Carregando os dados da \(Self.name)"), 0.1)
             try check(ScriptRunner.run(db, info.seed, mode: .raw), "seed")
             let chapters = info.setups.keys.sorted { (Int($0.dropFirst()) ?? 0) < (Int($1.dropFirst()) ?? 0) }
             for (k, id) in chapters.enumerated() {
-                progress("Preparando o capítulo \(Int(id.dropFirst()) ?? 0)", 0.15 + 0.8 * Double(k) / Double(chapters.count))
+                let num = Int(id.dropFirst()) ?? 0
+                progress(
+                    lang.t("Preparing chapter \(num)", "Preparando o capítulo \(num)"),
+                    0.15 + 0.8 * Double(k) / Double(max(chapters.count, 1))
+                )
                 try db.execNow("CREATE SCHEMA IF NOT EXISTS \(id)")
                 let setup = Self.statements(ofSetup: info.setups[id] ?? "", schema: id).joined(separator: ";\n")
                 let run = try ScriptRunner.run(db, setup, searchPath: "\(id), public", mode: .raw)
@@ -149,12 +164,19 @@ public final class StoreDatabase: Sendable {
 
     private func check(_ run: ScriptRun, _ what: String) throws {
         if let e = run.error {
-            throw PGError(code: e.code, message: "O \(what) do banco falhou em “\(run.errorStatement?.words ?? "")”: \(e.message)")
+            throw PGError(
+                code: e.code,
+                message: language.t(
+                    "Database \(what) failed at “\(run.errorStatement?.words ?? "")”: \(e.message)",
+                    "O \(what) do banco falhou em “\(run.errorStatement?.words ?? "")”: \(e.message)"
+                )
+            )
         }
     }
 
-    private static func decodeFailures(_ marker: String) -> [String: String] {
+    private func decodeFailures(_ marker: String) -> [String: String] {
         guard let bar = marker.firstIndex(of: "|") else { return [:] }
-        return Dictionary(uniqueKeysWithValues: marker[marker.index(after: bar)...].split(separator: ",").map { (String($0), "o setup falhou ao criar o banco") })
+        let msg = language.t("setup failed while creating the database", "o setup falhou ao criar o banco")
+        return Dictionary(uniqueKeysWithValues: marker[marker.index(after: bar)...].split(separator: ",").map { (String($0), msg) })
     }
 }

@@ -3,8 +3,8 @@ import Testing
 @testable import SQLCore
 
 /// Sobe o PostgreSQL do app (o mesmo diretório de dados) e roda as soluções de referência de
-/// todos os exercícios: cada uma precisa passar no próprio corretor. Lento na primeira vez,
-/// quando o banco modelo é criado.
+/// todos os exercícios, nos dois idiomas: cada uma precisa passar no próprio corretor. Lento na
+/// primeira vez, quando o banco modelo é criado.
 @Suite(.serialized) struct DatabaseTests {
     static let shared: StoreDatabase = {
         let info = try! DatabaseInfo.load(from: ResourceLocator.directory)
@@ -54,28 +54,28 @@ import Testing
         #expect(try await run.error?.code == PGError.canceledCode)
     }
 
-    @Test func playgroundSolutionsPassEveryTest() async throws {
-        let book = try ExerciseBook.load(from: ResourceLocator.directory)
+    @Test(arguments: AppLanguage.allCases) func playgroundSolutionsPassEveryTest(_ lang: AppLanguage) async throws {
+        let book = try ExerciseBook.load(from: ResourceLocator.content(lang))
         var c = try Self.grader(fresh: true)
         var failures: [String] = []
         for ex in book.exercises {
             for i in ex.tests.indices {
                 if ex.tests[i].check == .plan { c = try Self.grader(fresh: true) }
-                let r = try await c.perform { c in try PlaygroundGrader.run(c, exercise: ex, testIndex: i, code: ex.solution) }
+                let r = try await c.perform { c in try PlaygroundGrader.run(c, exercise: ex, testIndex: i, code: ex.solution, language: lang) }
                 if !r.passed { failures.append("\(ex.id) #\(i + 1) \(ex.tests[i].name): \(r.reason)") }
             }
         }
         #expect(failures.isEmpty, "\(failures.joined(separator: "\n"))")
     }
 
-    @Test func playgroundStartersDoNotPass() async throws {
-        let book = try ExerciseBook.load(from: ResourceLocator.directory)
+    @Test(arguments: AppLanguage.allCases) func playgroundStartersDoNotPass(_ lang: AppLanguage) async throws {
+        let book = try ExerciseBook.load(from: ResourceLocator.content(lang))
         let c = try Self.grader(fresh: true)
         var solvedByStarter: [String] = []
         for ex in book.exercises {
             var all = true
             for i in ex.tests.indices {
-                let r = try await c.perform { c in try PlaygroundGrader.run(c, exercise: ex, testIndex: i, code: ex.starter) }
+                let r = try await c.perform { c in try PlaygroundGrader.run(c, exercise: ex, testIndex: i, code: ex.starter, language: lang) }
                 all = all && r.passed
             }
             if all { solvedByStarter.append(ex.id) }
@@ -83,13 +83,13 @@ import Testing
         #expect(solvedByStarter.isEmpty, "\(solvedByStarter)")
     }
 
-    @Test func guideSolutionsPassTheirChecks() async throws {
-        let guide = try Guide.load(from: ResourceLocator.directory)
+    @Test(arguments: AppLanguage.allCases) func guideSolutionsPassTheirChecks(_ lang: AppLanguage) async throws {
+        let guide = try Guide.load(from: ResourceLocator.content(lang))
         let checks = guide.chapters.flatMap { ch in
             ch.exercises.filter { $0.check != .none }.map { (ex: $0, searchPath: Self.searchPath(forChapter: ch.id)) }
         }
         func grade(_ c: PGConnection, _ item: (ex: GuideExercise, searchPath: String)) async throws -> String? {
-            let v = try await c.perform { c in try GuideGrader.check(c, item.ex, code: item.ex.solution, searchPath: item.searchPath) }
+            let v = try await c.perform { c in try GuideGrader.check(c, item.ex, code: item.ex.solution, searchPath: item.searchPath, language: lang) }
             return v.ok ? nil : "\(item.ex.id) [\(item.ex.check.rawValue)]: \(v.reason)"
         }
         _ = try Self.grader(fresh: true)

@@ -28,7 +28,7 @@ public enum PlaygroundGrader {
 
     /// Roda um teste sobre o código do usuário. Tudo acontece dentro de BEGIN … ROLLBACK, e o
     /// esperado sai da solução de referência rodada no mesmo cenário, no mesmo banco.
-    public static func run(_ c: PGConnection, exercise ex: Exercise, testIndex: Int, code: String) throws -> TestOutcome {
+    public static func run(_ c: PGConnection, exercise ex: Exercise, testIndex: Int, code: String, language: AppLanguage = .en) throws -> TestOutcome {
         let t = ex.tests[testIndex]
         let t0 = nowMs()
         var res = TestOutcome(index: testIndex)
@@ -38,7 +38,7 @@ public enum PlaygroundGrader {
         res.statementCount = stmts.count
         guard !stmts.isEmpty else {
             res.why = .empty
-            res.reason = "O editor está vazio (só comentários)."
+            res.reason = language.t("The editor is empty (comments only).", "O editor está vazio (só comentários).")
             res.ms = nowMs() - t0
             return res
         }
@@ -47,7 +47,10 @@ public enum PlaygroundGrader {
             if stmts.count <= max { res.passed = true }
             else {
                 res.why = .stmts
-                res.reason = "Seu código tem \(stmts.count) comandos; o exercício pede \(max == 1 ? "um só" : "no máximo \(max)")."
+                res.reason = language.t(
+                    "Your code has \(stmts.count) statements; the exercise asks for \(max == 1 ? "a single one" : "at most \(max)").",
+                    "Seu código tem \(stmts.count) comandos; o exercício pede \(max == 1 ? "um só" : "no máximo \(max)")."
+                )
             }
             res.ms = nowMs() - t0
             return res
@@ -67,7 +70,10 @@ public enum PlaygroundGrader {
             switch sol {
             case .failure(let message):
                 res.why = .setup
-                res.reason = "A preparação do cenário falhou (erro do exercício): \(message)"
+                res.reason = language.t(
+                    "Scenario setup failed (exercise bug): \(message)",
+                    "A preparação do cenário falhou (erro do exercício): \(message)"
+                )
                 res.ms = nowMs() - t0
                 return res
             case .success(let r): expected = r
@@ -88,7 +94,9 @@ public enum PlaygroundGrader {
                     out.why = e.code == PGError.canceledCode ? .timeout : .error
                     out.error = e
                     out.errorStart = s.start
-                    out.reason = e.code == PGError.canceledCode ? "O comando passou de \(ex.limitMs) ms e foi interrompido." : e.message
+                    out.reason = e.code == PGError.canceledCode
+                        ? language.t("The statement exceeded \(ex.limitMs) ms and was interrupted.", "O comando passou de \(ex.limitMs) ms e foi interrompido.")
+                        : e.message
                     return out
                 }
             }
@@ -98,7 +106,7 @@ public enum PlaygroundGrader {
             switch t.check {
             case .rows:
                 guard let expected else { break }
-                let cmp = ResultCompare.compare(user: last, expected: expected, ordered: t.ordered, names: t.names)
+                let cmp = ResultCompare.compare(user: last, expected: expected, ordered: t.ordered, names: t.names, language: language)
                 out.comparison = cmp
                 out.expected = trimmed(expected)
                 out.passed = cmp.ok
@@ -109,36 +117,58 @@ public enum PlaygroundGrader {
                 do { r = try c.execNow(verify).result }
                 catch let e as PGError {
                     out.why = .verify
-                    out.reason = "A consulta de verificação falhou depois do seu código: \(e.message)"
+                    out.reason = language.t(
+                        "The verification query failed after your code: \(e.message)",
+                        "A consulta de verificação falhou depois do seu código: \(e.message)"
+                    )
                     return out
                 }
-                let cmp = ResultCompare.compare(user: r, expected: expected, ordered: t.ordered, names: false)
+                let cmp = ResultCompare.compare(user: r, expected: expected, ordered: t.ordered, names: false, language: language)
                 out.got = trimmed(r)
                 out.gotTotal = r.rows.count
                 out.expected = trimmed(expected)
                 out.comparison = cmp
                 out.passed = cmp.ok
-                if !cmp.ok { out.why = .rows; out.reason = "O estado do banco não é o esperado. " + cmp.reason }
+                if !cmp.ok {
+                    out.why = .rows
+                    out.reason = language.t("The database state does not match what is expected. ", "O estado do banco não é o esperado. ") + cmp.reason
+                }
             case .probe:
                 guard let sql = t.sql, let expect = t.expect else { break }
-                try c.execNow("SAVEPOINT sonda")
+                try c.execNow("SAVEPOINT probe_sp")
                 var code = "ok", msg = ""
-                do { try c.execNow(sql) } catch let e as PGError { code = e.code ?? "erro"; msg = e.message }
-                try c.execNow("ROLLBACK TO SAVEPOINT sonda")
+                do { try c.execNow(sql) } catch let e as PGError { code = e.code ?? language.t("error", "erro"); msg = e.message }
+                try c.execNow("ROLLBACK TO SAVEPOINT probe_sp")
                 out.probeCode = code
                 out.probeMessage = msg
                 if code == expect { out.passed = true }
                 else {
                     out.why = .probe
-                    out.reason = expect == "ok" ? "O comando deveria ser aceito, mas falhou: \(msg)"
-                        : code == "ok" ? "O comando foi aceito, mas deveria ser recusado (\(expect))."
-                        : "Foi recusado com \(code) (\(msg)); o esperado era \(expect)."
+                    if expect == "ok" {
+                        out.reason = language.t(
+                            "The statement should have been accepted, but failed: \(msg)",
+                            "O comando deveria ser aceito, mas falhou: \(msg)"
+                        )
+                    } else if code == "ok" {
+                        out.reason = language.t(
+                            "The statement was accepted, but should have been rejected (\(expect)).",
+                            "O comando foi aceito, mas deveria ser recusado (\(expect))."
+                        )
+                    } else {
+                        out.reason = language.t(
+                            "Rejected with \(code) (\(msg)); expected \(expect).",
+                            "Foi recusado com \(code) (\(msg)); o esperado era \(expect)."
+                        )
+                    }
                 }
             case .plan:
                 let target = t.target == "$last" ? lastQuery : t.target
                 guard let target else {
                     out.why = .plan
-                    out.reason = "Não encontrei uma consulta no seu código para analisar o plano."
+                    out.reason = language.t(
+                        "Could not find a query in your code to analyze its plan.",
+                        "Não encontrei uma consulta no seu código para analisar o plano."
+                    )
                     return out
                 }
                 let plan: Plan
@@ -146,14 +176,14 @@ public enum PlaygroundGrader {
                     let r = try c.execNow("EXPLAIN (FORMAT JSON) " + ScriptRunner.trimSemicolon(target)).result
                     guard let json = r.rows.first?.first ?? nil, let p = Plan(json: json) else {
                         out.why = .plan
-                        out.reason = "Não consegui ler o plano."
+                        out.reason = language.t("Could not parse the execution plan.", "Não consegui ler o plano.")
                         return out
                     }
                     plan = p
                 } catch let e as PGError {
                     out.why = .error
                     out.error = e
-                    out.reason = "O EXPLAIN falhou: \(e.message)"
+                    out.reason = language.t("EXPLAIN failed: \(e.message)", "O EXPLAIN falhou: \(e.message)")
                     return out
                 }
                 out.plan = plan
@@ -164,20 +194,22 @@ public enum PlaygroundGrader {
                 else {
                     out.why = .plan
                     var parts: [String] = []
-                    if !miss.isEmpty { parts.append("falta " + (t.hasText ?? miss.joined(separator: ", "))) }
+                    if !miss.isEmpty {
+                        parts.append(language.t("missing ", "falta ") + (t.hasText ?? miss.joined(separator: ", ")))
+                    }
                     if !bad.isEmpty {
                         let found = bad.map { pattern -> String in
                             let line = plan.testLines.first { $0.range(of: pattern, options: .regularExpression) != nil } ?? pattern
                             let node = shortNode(line).replacingOccurrences(of: #" on \w+$"#, with: "", options: .regularExpression)
                             if pattern.hasPrefix("\\{"), pattern.hasSuffix("\\}") {
-                                return String(pattern.dropFirst(2).dropLast(2)) + " em " + node
+                                return String(pattern.dropFirst(2).dropLast(2)) + language.t(" in ", " em ") + node
                             }
                             return node
                         }
                         var seen = Set<String>()
-                        parts.append("o plano ainda tem " + found.filter { seen.insert($0).inserted }.joined(separator: ", "))
+                        parts.append(language.t("the plan still has ", "o plano ainda tem ") + found.filter { seen.insert($0).inserted }.joined(separator: ", "))
                     }
-                    out.reason = "Ainda não: " + parts.joined(separator: "; ") + "."
+                    out.reason = language.t("Not yet: ", "Ainda não: ") + parts.joined(separator: "; ") + "."
                 }
             case .stmts:
                 break
@@ -187,7 +219,10 @@ public enum PlaygroundGrader {
         switch outcome {
         case .failure(let message):
             res.why = .setup
-            res.reason = "A preparação do cenário falhou (erro do exercício): \(message)"
+            res.reason = language.t(
+                "Scenario setup failed (exercise bug): \(message)",
+                "A preparação do cenário falhou (erro do exercício): \(message)"
+            )
             res.ms = nowMs() - t0
             return res
         case .success(var o):
@@ -238,46 +273,69 @@ public struct GuideVerdict: Hashable, Sendable {
 
 public enum GuideGrader {
     /// Corrige um exercício do guia, como o verificador do artefato.
-    public static func check(_ c: PGConnection, _ ex: GuideExercise, code raw: String, searchPath: String) throws -> GuideVerdict {
+    public static func check(_ c: PGConnection, _ ex: GuideExercise, code raw: String, searchPath: String, language: AppLanguage = .en) throws -> GuideVerdict {
         guard !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return GuideVerdict(ok: false, reason: "Escreva sua resposta no editor antes de verificar.")
+            return GuideVerdict(ok: false, reason: language.t(
+                "Write your answer in the editor before checking.",
+                "Escreva sua resposta no editor antes de verificar."
+            ))
         }
         let code = ex.check == .error ? raw : SQLText.stripTxControl(raw)
         func run(_ sql: String) throws -> ScriptRun { try ScriptRunner.run(c, sql, searchPath: searchPath, timeoutMs: 20_000) }
 
         switch ex.check {
         case .none:
-            return GuideVerdict(ok: true, reason: "Exercício aberto: compare sua resposta com a solução comentada.")
+            return GuideVerdict(ok: true, reason: language.t(
+                "Open-ended exercise: compare your answer with the annotated solution.",
+                "Exercício aberto: compare sua resposta com a solução comentada."
+            ))
         case .error:
             let u = try run(code)
             guard let e = u.error else {
-                return GuideVerdict(ok: false, reason: "Sua instrução executou sem erro. O objetivo era provocar o erro \(ex.expectError ?? "")." , user: u)
+                return GuideVerdict(ok: false, reason: language.t(
+                    "Your statement ran without error. The goal was to trigger error \(ex.expectError ?? "").",
+                    "Sua instrução executou sem erro. O objetivo era provocar o erro \(ex.expectError ?? "")."
+                ), user: u)
             }
             if let want = ex.expectError, e.code != want {
-                return GuideVerdict(ok: false, reason: "Deu erro, mas com o código \(e.code ?? "?") (\(e.message)); o esperado era \(want).", user: u)
+                return GuideVerdict(ok: false, reason: language.t(
+                    "It raised an error, but with code \(e.code ?? "?") (\(e.message)); expected \(want).",
+                    "Deu erro, mas com o código \(e.code ?? "?") (\(e.message)); o esperado era \(want)."
+                ), user: u)
             }
             return GuideVerdict(ok: true, reason: "", user: u)
         case .result:
             let u = try run(code)
-            if let e = u.error { return GuideVerdict(ok: false, reason: "Sua consulta gerou um erro: \(e.message)", user: u) }
+            if let e = u.error {
+                return GuideVerdict(ok: false, reason: language.t("Your query raised an error: \(e.message)", "Sua consulta gerou um erro: \(e.message)"), user: u)
+            }
             let s = try run(ex.solution)
-            if let e = s.error { return GuideVerdict(ok: false, reason: "Erro na solução de referência: \(e.message)", user: u) }
-            return compare(u, s, ex, prefix: "", names: ex.names)
+            if let e = s.error {
+                return GuideVerdict(ok: false, reason: language.t("Error in reference solution: \(e.message)", "Erro na solução de referência: \(e.message)"), user: u)
+            }
+            return compare(u, s, ex, prefix: "", names: ex.names, language: language)
         case .script:
             let u = try run(code + "\n;\n" + ex.verify)
             if let e = u.error {
                 let inVerify = u.errorStatement.map { ex.verify.contains(String($0.sql.prefix(40))) } ?? false
-                return GuideVerdict(ok: false, reason: (inVerify ? "A verificação falhou depois do seu script: " : "Seu script gerou um erro: ") + e.message, user: u)
+                let msg = inVerify
+                    ? language.t("Verification failed after your script: ", "A verificação falhou depois do seu script: ")
+                    : language.t("Your script raised an error: ", "Seu script gerou um erro: ")
+                return GuideVerdict(ok: false, reason: msg + e.message, user: u)
             }
             let s = try run(ex.solution + "\n;\n" + ex.verify)
-            if let e = s.error { return GuideVerdict(ok: false, reason: "Erro na solução de referência: \(e.message)", user: u) }
-            return compare(u, s, ex, prefix: "O estado do banco depois do seu script não é o esperado. ", names: false)
+            if let e = s.error {
+                return GuideVerdict(ok: false, reason: language.t("Error in reference solution: \(e.message)", "Erro na solução de referência: \(e.message)"), user: u)
+            }
+            return compare(u, s, ex, prefix: language.t("The database state after your script does not match what is expected. ", "O estado do banco depois do seu script não é o esperado. "), names: false, language: language)
         case .plan:
             let target = ScriptRunner.trimSemicolon(ex.target.trimmingCharacters(in: .whitespacesAndNewlines))
             let u = try run(code + "\n;\nEXPLAIN (FORMAT JSON) " + target)
-            if let e = u.error { return GuideVerdict(ok: false, reason: "Seu script gerou um erro: \(e.message)", user: u) }
+            if let e = u.error {
+                return GuideVerdict(ok: false, reason: language.t("Your script raised an error: \(e.message)", "Seu script gerou um erro: \(e.message)"), user: u)
+            }
             guard let json = u.last?.rows.first?.first ?? nil, let plan = Plan(json: json) else {
-                return GuideVerdict(ok: false, reason: "Não consegui ler o plano.", user: u)
+                return GuideVerdict(ok: false, reason: language.t("Could not parse the execution plan.", "Não consegui ler o plano."), user: u)
             }
             let lines = plan.guideLines
             let hay = lines.joined(separator: "\n")
@@ -285,16 +343,23 @@ public enum GuideGrader {
             let forbidden = ex.forbid.filter { hay.contains($0) }
             if !missing.isEmpty || !forbidden.isEmpty {
                 var parts: [String] = []
-                if !missing.isEmpty { parts.append("o plano deveria conter " + missing.map { "\"\($0)\"" }.joined(separator: ", ")) }
-                if !forbidden.isEmpty { parts.append("o plano não deveria conter " + forbidden.map { "\"\($0)\"" }.joined(separator: ", ")) }
-                return GuideVerdict(ok: false, reason: "Ainda não: " + parts.joined(separator: " e ") + ". Plano obtido: " + plan.nodeNames.joined(separator: " → "),
-                                    user: u, planNodes: plan.nodeNames)
+                if !missing.isEmpty {
+                    parts.append(language.t("the plan should contain ", "o plano deveria conter ") + missing.map { "\"\($0)\"" }.joined(separator: ", "))
+                }
+                if !forbidden.isEmpty {
+                    parts.append(language.t("the plan should not contain ", "o plano não deveria conter ") + forbidden.map { "\"\($0)\"" }.joined(separator: ", "))
+                }
+                let reason = language.t("Not yet: ", "Ainda não: ")
+                    + parts.joined(separator: language.t(" and ", " e "))
+                    + language.t(". Actual plan: ", ". Plano obtido: ")
+                    + plan.nodeNames.joined(separator: " → ")
+                return GuideVerdict(ok: false, reason: reason, user: u, planNodes: plan.nodeNames)
             }
             if ex.alsoResult {
                 let ur = try run(code + "\n;\n" + target)
                 let sr = try run(ex.solution + "\n;\n" + target)
                 if let expected = sr.last {
-                    let cmp = ResultCompare.compare(user: ur.last, expected: expected, ordered: ex.ordered, names: false)
+                    let cmp = ResultCompare.compare(user: ur.last, expected: expected, ordered: ex.ordered, names: false, language: language)
                     if !cmp.ok { return GuideVerdict(ok: false, reason: cmp.reason, user: u, planNodes: plan.nodeNames) }
                 }
             }
@@ -302,11 +367,14 @@ public enum GuideGrader {
         }
     }
 
-    private static func compare(_ u: ScriptRun, _ s: ScriptRun, _ ex: GuideExercise, prefix: String, names: Bool) -> GuideVerdict {
+    private static func compare(_ u: ScriptRun, _ s: ScriptRun, _ ex: GuideExercise, prefix: String, names: Bool, language: AppLanguage) -> GuideVerdict {
         guard let expected = s.last else {
-            return GuideVerdict(ok: false, reason: "A solução de referência não retornou linhas (erro no exercício).", user: u)
+            return GuideVerdict(ok: false, reason: language.t(
+                "The reference solution returned no rows (exercise bug).",
+                "A solução de referência não retornou linhas (erro no exercício)."
+            ), user: u)
         }
-        let cmp = ResultCompare.compare(user: u.last, expected: expected, ordered: ex.ordered, names: names)
+        let cmp = ResultCompare.compare(user: u.last, expected: expected, ordered: ex.ordered, names: names, language: language)
         return GuideVerdict(ok: cmp.ok, reason: cmp.ok ? "" : prefix + cmp.reason, user: u, expected: expected)
     }
 }

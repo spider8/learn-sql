@@ -1,15 +1,21 @@
 // Extrai dos dois artefatos o conteúdo que o app desenha de forma nativa.
 //   node tools/extract.mjs
 // Lê tools/sources/sql-a-fundo.html (o guia) e tools/sources/playground-de-sql.html (os
-// exercícios) e grava em Resources/:
-//   guide.json      partes, capítulos, seções e blocos do guia
-//   labs.json       as gravações dos laboratórios de concorrência
-//   exercises.json  os exercícios do playground, com módulos e trechos do manual
-//   database.json   bootstrap, seed, setups dos capítulos, esquema e o diagrama da loja
+// exercícios). O conteúdo em português vai para Resources/pt/; o banco, que é o mesmo nos dois
+// idiomas, para Resources/:
+//   pt/guide.json      partes, capítulos, seções e blocos do guia
+//   pt/labs.json       as gravações dos laboratórios de concorrência
+//   pt/exercises.json  os exercícios do playground, com módulos e trechos do manual
+//   database.json      bootstrap, seed, setups dos capítulos, esquema e o diagrama da loja
+//
+// No fim monta Resources/en/ com tools/i18n.mjs, a partir das traduções guardadas em
+// tools/translations/en/. Se um trecho em português mudou, a tradução dele fica velha: o build
+// do inglês para, lista o que mudou e deixa Resources/en como estava.
 //
 // Texto corrido continua como HTML simples (o app lê esse subconjunto com RichText). As figuras
 // em SVG saem prontas para o NSImage: classes viram atributos com as cores do tema escuro e as
 // setas (marker-end, que o CoreSVG não desenha) viram triângulos.
+import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -390,8 +396,8 @@ const chapters = GUIDE.chapters.map((c) => ({
 }));
 
 const parts = GUIDE.parts.map((p) => ({ roman: p.roman, title: p.title, chapters: p.chapters }));
-writeFileSync(join(root, 'Resources/guide.json'), JSON.stringify({ parts, chapters }));
-writeFileSync(join(root, 'Resources/labs.json'), JSON.stringify(GUIDE.labs));
+writeFileSync(join(root, 'Resources/pt/guide.json'), JSON.stringify({ parts, chapters }));
+writeFileSync(join(root, 'Resources/pt/labs.json'), JSON.stringify(GUIDE.labs));
 
 // ---------- playground ----------
 
@@ -439,7 +445,7 @@ const exercises = EXERCISES.map((e) => ({
   })),
 }));
 
-writeFileSync(join(root, 'Resources/exercises.json'), JSON.stringify({ modules: MODULES, exercises }));
+writeFileSync(join(root, 'Resources/pt/exercises.json'), JSON.stringify({ modules: MODULES, exercises }));
 
 // ---------- banco ----------
 
@@ -467,3 +473,7 @@ const count = (bs) => { for (const b of bs) { kinds[b.type] = (kinds[b.type] ?? 
 for (const ch of chapters) for (const s of ch.sections) count(s.blocks);
 console.log(`${chapters.length} capítulos, ${chapters.reduce((n, c) => n + c.sections.length, 0)} seções:`, Object.entries(kinds).map(([k, v]) => `${k} ${v}`).join(', '));
 console.log(`${exercises.length} exercícios em ${MODULES.length} módulos; ${Object.keys(GUIDE.labs).length} labs; ${Object.keys(setups).length} setups de capítulo`);
+
+// O inglês sai das traduções guardadas, por cima da estrutura que acabou de ser gravada.
+const english = spawnSync(process.execPath, [join(root, 'tools/i18n.mjs'), 'build'], { stdio: 'inherit' });
+if (english.status !== 0) process.exit(english.status ?? 1);

@@ -5,7 +5,7 @@ import PackageDescription
 let libpq = "/opt/homebrew/opt/postgresql@18/lib/postgresql"
 
 let package = Package(
-    name: "SQLAFundo",
+    name: "LearnSQL",
     platforms: [.macOS("26.0")],
     targets: [
         .systemLibrary(name: "CLibPQ", path: "Sources/CLibPQ"),
@@ -14,7 +14,7 @@ let package = Package(
             dependencies: ["CLibPQ"],
             linkerSettings: [.unsafeFlags(["-L\(libpq)", "-Xlinker", "-rpath", "-Xlinker", libpq])]
         ),
-        .executableTarget(name: "SQLAFundo", dependencies: ["SQLCore"]),
+        .executableTarget(name: "LearnSQL", dependencies: ["SQLCore"]),
         .testTarget(name: "SQLCoreTests", dependencies: ["SQLCore"]),
     ]
 )

@@ -38,22 +38,31 @@ public enum ResultCompare {
 
     private static func plural(_ n: Int, _ one: String, _ many: String) -> String { "\(n) \(n == 1 ? one : many)" }
 
-    public static func compare(user: PGResult?, expected: PGResult, ordered: Bool = false, names: Bool = true) -> RowComparison {
+    public static func compare(user: PGResult?, expected: PGResult, ordered: Bool = false, names: Bool = true, language: AppLanguage = .en) -> RowComparison {
         var out = RowComparison()
         guard let user else {
             out.kind = .none
-            out.reason = "Seu código não devolveu nenhuma linha de resultado. O exercício espera uma consulta (ou um comando com RETURNING) no fim."
+            out.reason = language.t(
+                "Your code returned no result rows. The exercise expects a query (or a statement with RETURNING) at the end.",
+                "Seu código não devolveu nenhuma linha de resultado. O exercício espera uma consulta (ou um comando com RETURNING) no fim."
+            )
             return out
         }
         let en = expected.fields.map(\.name), un = user.fields.map(\.name)
         if un.count != en.count {
             out.kind = .cols
-            out.reason = "Seu resultado tem \(plural(un.count, "coluna", "colunas")); o esperado são \(en.count) (\(en.joined(separator: ", ")))."
+            out.reason = language.t(
+                "Your result has \(plural(un.count, "column", "columns")); expected \(en.count) (\(en.joined(separator: ", "))).",
+                "Seu resultado tem \(plural(un.count, "coluna", "colunas")); o esperado são \(en.count) (\(en.joined(separator: ", ")))."
+            )
             return out
         }
         if names, let bad = en.indices.first(where: { en[$0] != un[$0] }) {
             out.kind = .names
-            out.reason = "A coluna \(bad + 1) deveria se chamar \"\(en[bad])\", mas se chama \"\(un[bad])\". Use um alias com AS."
+            out.reason = language.t(
+                "Column \(bad + 1) should be named \"\(en[bad])\", but is named \"\(un[bad])\". Use an alias with AS.",
+                "A coluna \(bad + 1) deveria se chamar \"\(en[bad])\", mas se chama \"\(un[bad])\". Use um alias com AS."
+            )
             return out
         }
         let key = { (row: [String?]) in row.map(canon).joined(separator: "\u{1}") }
@@ -70,13 +79,33 @@ public enum ResultCompare {
             out.userCells = pairs.user
             out.expectedCells = pairs.expected
             var parts: [String] = []
-            if uk.count != ek.count { parts.append("Seu resultado tem \(plural(uk.count, "linha", "linhas")); o esperado são \(ek.count).") }
-            if !out.missing.isEmpty { parts.append(plural(out.missing.count, "linha esperada não aparece", "linhas esperadas não aparecem") + ".") }
-            if !out.extra.isEmpty { parts.append(plural(out.extra.count, "linha sobra", "linhas sobram") + " (ou tem valores diferentes).") }
+            if uk.count != ek.count {
+                parts.append(language.t(
+                    "Your result has \(plural(uk.count, "row", "rows")); expected \(ek.count).",
+                    "Seu resultado tem \(plural(uk.count, "linha", "linhas")); o esperado são \(ek.count)."
+                ))
+            }
+            if !out.missing.isEmpty {
+                parts.append(language.t(
+                    plural(out.missing.count, "expected row is missing", "expected rows are missing") + ".",
+                    plural(out.missing.count, "linha esperada não aparece", "linhas esperadas não aparecem") + "."
+                ))
+            }
+            if !out.extra.isEmpty {
+                parts.append(language.t(
+                    plural(out.extra.count, "row is extra", "rows are extra") + " (or has different values).",
+                    plural(out.extra.count, "linha sobra", "linhas sobram") + " (ou tem valores diferentes)."
+                ))
+            }
             if pairs.count > 0, !pairs.columns.isEmpty, pairs.columns.count <= 2 {
-                let cn = pairs.columns.map { "\"\(en[$0])\"" }.joined(separator: " e ")
-                parts.append((pairs.count == 1 ? "Uma linha quase bate: só difere " : "\(pairs.count) linhas quase batem: só diferem ")
-                    + (pairs.columns.count == 1 ? "na coluna " : "nas colunas ") + cn + ".")
+                let cn = pairs.columns.map { "\"\(en[$0])\"" }.joined(separator: language.t(" and ", " e "))
+                if language == .en {
+                    parts.append((pairs.count == 1 ? "One row almost matches: it only differs in " : "\(pairs.count) rows almost match: they only differ in ")
+                        + (pairs.columns.count == 1 ? "column " : "columns ") + cn + ".")
+                } else {
+                    parts.append((pairs.count == 1 ? "Uma linha quase bate: só difere " : "\(pairs.count) linhas quase batem: só diferem ")
+                        + (pairs.columns.count == 1 ? "na coluna " : "nas colunas ") + cn + ".")
+                }
             }
             out.reason = parts.joined(separator: " ")
             return out
@@ -84,7 +113,10 @@ public enum ResultCompare {
         if ordered, let i = uk.indices.first(where: { uk[$0] != ek[$0] }) {
             out.kind = .order
             out.firstBadRow = i
-            out.reason = "As linhas estão certas, mas a ordem não: a linha \(i + 1) deveria ser outra. Confira o ORDER BY e o desempate."
+            out.reason = language.t(
+                "The rows are right, but the order is wrong: row \(i + 1) should be different. Check ORDER BY and tie-breaking.",
+                "As linhas estão certas, mas a ordem não: a linha \(i + 1) deveria ser outra. Confira o ORDER BY e o desempate."
+            )
             return out
         }
         return out

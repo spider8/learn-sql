@@ -1,8 +1,9 @@
 #!/bin/bash
-# Compila o SQL a fundo e monta "build/SQL a fundo.app".
+# Compila o Learn SQL ("SQL a fundo" em português) e monta "build/Learn SQL.app".
 #   ./build.sh          compila (release)
 #   ./build.sh debug    compila em modo debug
 #   ./build.sh run      compila, fecha a instância anterior e abre a nova
+#   ./build.sh run -lang en|pt          abre em inglês ou em português (só nesta execução)
 #   ./build.sh run -route chapter:c01   abre direto numa tela (rotas em Navigation.swift)
 #   ./build.sh run -route chapter:c01 -anchor c01-e3   rola até uma seção, exemplo ou exercício
 #   ./build.sh run -appearance light    força a aparência: light, dark, light-hc ou dark-hc
@@ -18,14 +19,15 @@ CONFIG=release
 [ "${1:-}" = "debug" ] && CONFIG=debug
 
 echo "Compilando ($CONFIG)..."
-swift build -c "$CONFIG" --product SQLAFundo
-BIN=$(swift build -c "$CONFIG" --show-bin-path)/SQLAFundo
+swift build -c "$CONFIG" --product LearnSQL
+BIN=$(swift build -c "$CONFIG" --show-bin-path)/LearnSQL
 
-APP="build/SQL a fundo.app"
-rm -rf "$APP"
+APP="build/Learn SQL.app"
+# "SQL a fundo.app" é o nome antigo do pacote: sai junto para não ficarem dois apps.
+rm -rf "$APP" "build/SQL a fundo.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Info.plist "$APP/Contents/Info.plist"
-cp "$BIN" "$APP/Contents/MacOS/SQLAFundo"
+cp "$BIN" "$APP/Contents/MacOS/LearnSQL"
 cp -R Resources/. "$APP/Contents/Resources/"
 Icon/compile.sh
 cp Icon/out/Assets.car Icon/out/AppIcon.icns "$APP/Contents/Resources/"
@@ -34,9 +36,10 @@ codesign --force --sign - "$APP" >/dev/null
 echo "Pronto: $APP"
 
 if [ "${1:-}" = "run" ]; then
+  pkill -x LearnSQL 2>/dev/null || true
   pkill -x SQLAFundo 2>/dev/null || true
   for _ in 1 2 3 4 5 6 7 8 9 10; do
-    pgrep -x SQLAFundo >/dev/null || break
+    pgrep -x LearnSQL >/dev/null || pgrep -x SQLAFundo >/dev/null || break
     sleep 0.2
   done
   # O LaunchServices leva cerca de 1 s para soltar o app fechado; antes disso o open dá -600.
