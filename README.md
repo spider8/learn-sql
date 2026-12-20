@@ -145,7 +145,9 @@ node tools/sql/extract.mjs
 
 Learn SQL is one of the nine courses of [Learn Things](https://github.com/spider8/learn-things), a native macOS app. The courses share one window, and with it the study history, search across every course, bookmarks and notes, and a daily review of the exercises and questions in SQL, Parsers, Rust, Go and Shell. The course and its code live in that repository.
 
-Requirements: macOS 26 or later on Apple silicon, and Swift 6.2 (Xcode 26 or the matching command line tools). This course also needs PostgreSQL 18 from Homebrew (`brew install postgresql@18`); until it is installed, the course says how to install it, with Copy the Command and Try Again.
+**Download** the app from the [latest release](https://github.com/spider8/learn-things/releases/latest): macOS 26 or later, on Apple silicon. The app is signed but not notarized by Apple, so the first time macOS refuses to open it: open **System Settings › Privacy & Security** and click **Open Anyway**. The release notes have the steps. This course also needs PostgreSQL 18 from Homebrew (`brew install postgresql@18`); until it is installed, the course says how to install it, with Copy the Command and Try Again.
+
+**Or build it** with Swift 6.2 (Xcode 26 or the matching command line tools):
 
 ```bash
 git clone https://github.com/spider8/learn-things.git

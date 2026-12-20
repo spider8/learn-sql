@@ -145,7 +145,9 @@ node tools/sql/extract.mjs
 
 SQL a fundo é um dos nove cursos do [Learn Things](https://github.com/spider8/learn-things/blob/main/README.pt-BR.md), um app nativo para macOS. Os cursos dividem a mesma janela e, com ela, o histórico de estudo, a busca em todos os cursos, os marcadores, as anotações e uma revisão diária dos exercícios e perguntas de SQL, Parsers, Rust, Go e Shell. O curso e o código dele moram naquele repositório.
 
-Requisitos: macOS 26 ou mais novo, em Apple silicon, e Swift 6.2 (Xcode 26 ou as ferramentas de linha de comando equivalentes). Este curso também precisa do PostgreSQL 18 do Homebrew (`brew install postgresql@18`); enquanto ele não está instalado, o curso diz como instalar, com Copiar o comando e Tentar de novo.
+**Baixe** o app na [release mais recente](https://github.com/spider8/learn-things/releases/latest): macOS 26 ou mais novo, em Apple silicon. O app é assinado, mas não é notarizado pela Apple, então na primeira vez o macOS se recusa a abri-lo: abra **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**. As notas da release têm o passo a passo. Este curso também precisa do PostgreSQL 18 do Homebrew (`brew install postgresql@18`); enquanto ele não está instalado, o curso diz como instalar, com Copiar o comando e Tentar de novo.
+
+**Ou compile** com Swift 6.2 (Xcode 26 ou as ferramentas de linha de comando equivalentes):
 
 ```bash
 git clone https://github.com/spider8/learn-things.git
