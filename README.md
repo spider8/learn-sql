@@ -1,147 +1,180 @@
-<p align="center"><img src="docs/icon.png" width="160" alt="Learn SQL icon"></p>
+<!-- Generated from https://github.com/spider8/learn-things/tree/main/docs/courses/sql. Edit it there; this file is overwritten. -->
 
 <h1 align="center">Learn SQL</h1>
 
-<p align="center"><em>from query to disk</em></p>
+<p align="center"><em>from the query to the disk</em></p>
 
 <p align="center"><strong>English</strong> · <a href="README.pt-BR.md">Português</a></p>
 
 <p align="center">
-A SQL course that runs on a real PostgreSQL, in a native macOS app.<br>
-Every example in the text runs against the database, every exercise is graded by tests,
-and the labs show the planner and transactions from the inside.
+A SQL course that runs on a real PostgreSQL 18, from the relational model to indexes, plans, MVCC and locks.<br>
+Every example in the text runs against the course's database, every exercise is graded against a reference solution,<br>
+and the labs show the planner and two concurrent transactions from the inside.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-26%2B-black?logo=apple" alt="macOS 26+">
-  <img src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white" alt="Swift 6">
+  <img src="https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white" alt="Swift 6.2">
   <img src="https://img.shields.io/badge/SwiftUI-Liquid%20Glass-0A84FF" alt="SwiftUI">
   <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 18">
 </p>
 
-![Welcome screen](docs/screenshots/welcome.png)
+Part of [Learn Things](https://github.com/spider8/learn-things/blob/main/README.md), nine hands-on courses in one macOS app.
+
+![Chapter 5, JOINs in depth: a runnable example with its result, and the chapter's sections and exercises in the panel](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/sql.png)
 
 ## What's inside
 
-- **A complete guide:** 33 chapters in 8 parts, from the relational model to storage, MVCC and OLAP. 356 sections with runnable examples, exercises inside the text, questions and figures.
-- **34 exercises** in 4 modules, graded by automated tests. When a test fails, the app shows the expected and the actual result side by side.
-- **Query editor** connected to the `loja` database, with history and the schema always at hand.
-- **Execution plan:** `EXPLAIN ANALYZE` drawn as a tree, with indexes and planner settings you can switch on and off.
-- **Concurrency lab:** two real sessions fighting over the same rows, with locks detected live.
-- **Store schema:** tables, columns, indexes and constraints read from the catalog, plus a diagram.
+- **A guide of 33 chapters in 8 parts**, 356 sections, from the relational model and DDL to storage, B+trees, the system catalog, replication and OLAP.
+- **1,451 runnable examples** in the text, each with **Run** and, when it has a query to measure, **Explain plan**.
+- **734 exercises inside the chapters**, 694 of them graded automatically, plus **142 questions** with the reasoning behind the right answer, 42 figures and 31 recorded labs of two or three sessions.
+- **34 practice exercises** in 4 modules, with 167 tests that compare your result, the database state or the plan with the reference solution's.
+- **Execution plan:** `EXPLAIN (ANALYZE, BUFFERS)` drawn as a tree, with indexes and planner settings you switch off and on.
+- **Concurrency lab:** two real sessions on the same rows, 5 scenarios at three isolation levels, plus a free mode.
+- **Query editor** and **Store schema**, both on `loja`, the course's sample store: 8 tables, 13 extensions.
 
-The app is bilingual: interface and content in English and Brazilian Portuguese (in Portuguese it is called *SQL a fundo*). On first launch it follows the first macOS language (Portuguese in any region gives Portuguese, anything else English). The **Language** menu switches on the spot, without relaunching, and remembers the choice. The example database, `loja` (Portuguese for "store"), keeps its Portuguese table and column names in both languages, because the SQL in the examples and exercises is the same; in English, the schema screen says what each table holds. Progress is shared too.
+The tables and columns of `loja` keep their Portuguese names in both languages, because the SQL of the examples and exercises is the same; in English, the schema screen says what each table holds.
 
-## Chapters
+## The guide
 
-The text is written to be read, not just looked up. Headings use the system font and the body uses a serif in a narrow reading column. Code blocks, figures and tables take the full width.
+Chapters are written to be read. The body sits in a serif reading column; code, figures and tables take the full width. The panel on the right lists the chapter's sections and its exercises, with what you have solved.
 
-![Chapter 1, The relational model](docs/screenshots/chapter.png)
+| Part | Chapters | Examples | Exercises |
+| --- | --- | --- | --- |
+| Fundamentals | The relational model, DDL, DML, the logical order of execution | 196 | 92 |
+| Advanced queries | JOINs, aggregation, subqueries and CTEs, window functions, set operations, JSONB, arrays, full-text search and ranges | 301 | 159 |
+| Modeling | Normalization, modeling patterns, antipatterns | 140 | 83 |
+| Performance | Indexes, the planner and EXPLAIN, practical optimization, partitioning and sharding | 188 | 93 |
+| Concurrency and transactions | ACID and isolation levels, MVCC, locks | 86 | 51 |
+| DBMS internals | The path of a query, storage (pages, heap, TOAST, WAL), B+tree, LSM and columnar, execution models and join algorithms, the system catalog | 258 | 114 |
+| Programmability and operations | Functions, procedures and triggers, views, security, zero-downtime migrations, replication and backup, SQL in the application | 197 | 94 |
+| Ecosystem | Dialects (PostgreSQL, MySQL, SQLite, SQL Server), the analytical world (OLAP) | 85 | 48 |
 
-The right-hand panel lists the chapter's sections and the exercises that go with the text. Every example has **Run** and **Explain plan** buttons. By default it runs inside a transaction that is rolled back at the end, so nothing you try can break the database. Chapters that need their own tables run in their own schema, with `loja` right behind it on the `search_path`.
+An example's badge says what happens to its changes: *rolled back* (most of them run between `BEGIN` and `ROLLBACK`, so you can edit and rerun freely), *writes to DB* (it ends in `COMMIT`, and **Database ▸ Reset the loja Database…** puts things back) or *script manages tx* (the script has its own `BEGIN`/`COMMIT` or a command that can't run in a transaction). 184 examples end on purpose with an error, and the card says which one. Chapters that need tables of their own run in their own schema, with `loja` right behind it on the `search_path`.
 
-| Part | Chapters |
-| --- | --- |
-| Fundamentals | The relational model, DDL, DML, the logical order of execution |
-| Advanced queries | JOINs, aggregation, subqueries and CTEs, window functions, set operations, JSONB, arrays, full-text search and ranges |
-| Modeling | Normalization, modeling patterns, antipatterns |
-| Performance | Indexes, the planner and EXPLAIN, practical optimization, partitioning and sharding |
-| Concurrency and transactions | ACID and isolation levels, MVCC, locks |
-| DBMS internals | The life of a query, storage (pages, heap, TOAST, WAL), B+trees, LSM and columnar, join algorithms, the system catalog |
-| Programmability and operations | Functions, procedures and triggers, views, security, zero-downtime migrations, replication and backup, SQL in the application |
-| Ecosystem | Dialects (PostgreSQL, MySQL, SQLite, SQL Server), the analytical world (OLAP) |
+The labs in chapters 18 to 20 (isolation levels, MVCC, locks) and in a few later ones are recordings of sessions A, B and sometimes C on the same database. **Play** or **Next step** replays them one statement at a time, with what each session saw and who waited for whom.
 
-## Exercises
+## Exercises in the text
 
-Each exercise comes with the task, the expected columns, up to three hints and the solution. **⌘↩** runs the tests. Every test starts from a fresh copy of the database, made from a template, and compares the result of your last query with the solution's.
+![Customers and paid orders, an exercise in chapter 5: the task, the starter code in the editor, Check, the hints and Show solution](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/courses/sql/guide-exercise.png)
 
-![Exercise with a failing test](docs/screenshots/exercise.png)
+Each exercise in a chapter has a task, a difficulty from 1 to 3, hints that open one at a time and the solution, which asks before showing itself. **Check** (⌘↩ in the editor) grades it in one of four ways: the rows of your query against the solution's (445 exercises), the database state after your script, checked by a verification query (119), the nodes of the plan `EXPLAIN` gives for a target query (59), or the error you were asked to trigger, by its SQLSTATE (71). The other 40 are open-ended and have **Mark as done**. Questions take an answer and then show why.
 
-When a test fails, the app explains why ("12 rows; 8 expected") and shows both tables side by side. The **Try it** tab runs the code freely and shows the plan.
+## Practice
 
-## Query editor
+![Orders per customer, including zero, run with the starter code: the four tests fail, and the first one shows the expected and actual rows side by side](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/courses/sql/exercise.png)
 
-A SQL editor with syntax highlighting, connected to the `loja` database. You choose between rolling everything back at the end or keeping it with `COMMIT`. The side panel lists the tables with their columns and keys, and keeps a history of what you ran.
+The practice exercises are in the sidebar, under **Exercises**. Each one has the task, the expected columns and whether row order counts, three hints, the solution, and a panel with the concept, the matching passage of the guide and how its tests run. **Test** (⌘↩) runs every test, each with its own scenario: the original database, or a setup that adds a customer with no orders, cancels all of one customer's orders, and so on. A failed test shows the expected and actual rows side by side, with what is missing, what is extra and where the order first differs. **Try it** runs your code in a test's scenario and shows the whole output and the plan. On a Mac with Apple Intelligence, **Explain** next to a failure asks the on-device model what went wrong.
 
-![Query editor](docs/screenshots/editor.png)
+| Module | Exercises | Tests | Some of them |
+| --- | --- | --- | --- |
+| Query fundamentals | 9 | 40 | Low stock, Without the welcome coupon, Orders per customer, including zero |
+| Advanced queries | 11 | 40 | The best sellers in each category, Org chart, Consecutive months of purchases |
+| Writing and modeling | 8 | 60 | A sales tally with UPSERT, A coupons table with rules, Bookings that don't overlap |
+| Performance | 6 | 27 | An account statement from the index alone, Leave the column alone, The next page without OFFSET |
+
+The tests compare result rows (92), the state left by your code (30), what the database accepts or refuses afterwards (34), the plan (9) and the number of statements (2). The Performance module runs on chapter 16's tables, with 120,000 sales and 20,000 users, so the plan only changes when the index is right.
 
 ## Execution plan
 
-`EXPLAIN (ANALYZE, BUFFERS)` becomes a tree you read from the inside out. Each node shows the estimated and actual rows and the cumulative time. In the panel you can turn indexes off one by one and change `work_mem`, `random_page_cost` and the planner's `enable_*` settings, and watch the plan change. Everything runs in a transaction that is rolled back at the end.
+![Execution plan of the sample query: the tree of nodes with estimated and actual rows and time, and the indexes and planner settings in the panel](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/courses/sql/plan.png)
 
-![Execution plan](docs/screenshots/plan.png)
+**Execution plan** measures a query with `EXPLAIN (ANALYZE, BUFFERS)` and draws the tree to be read from the inside out. Each node shows estimated and actual rows, how many times it ran, its own time and the cumulative time, and flags an estimate off by 10× or more. The panel lists the indexes of the tables the query reads, each one a switch, and sets `work_mem`, `random_page_cost` and five `enable_*` settings (hash join, merge join, nested loop, sequential scan, index scan). Everything applies with `SET LOCAL` in a transaction that is rolled back, so a dropped index comes back on its own.
 
 ## Concurrency lab
 
-Two real connections to Postgres run a script step by step: selling the same product, a lost update, a non-repeatable read, write skew and a deadlock. Each script runs at all three isolation levels. When a session blocks, the app finds out who holds the lock with `pg_blocking_pids` and shows the row versions read with `pageinspect` (`xmin`, `xmax`, `ctid`). In **Free** mode you write both sessions' statements yourself. When you finish, the original values are restored.
+![Concurrency lab in the Selling the same product scenario: session B waits for the lock A holds, with the row versions read from the table page](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/courses/sql/concurrency.png)
 
-![Concurrency lab with session B waiting for a lock](docs/screenshots/concurrency.png)
+Two real connections to the course's PostgreSQL run a scenario one step at a time, at the isolation level you pick: READ COMMITTED, REPEATABLE READ or SERIALIZABLE. When a session blocks, the lab asks `pg_blocking_pids` who holds the lock, and **View pg_locks** lists the locks of both sessions. Below the timeline, the row versions come straight from the table page through `pageinspect`, with `xmin`, `xmax` and `ctid`, including the ones no session can see anymore.
 
-## Store schema
+| Scenario | What happens | Chapter |
+| --- | --- | --- |
+| Selling the same product | two `UPDATE`s on the same row: the second waits | Locks |
+| Lost update | both read the stock, compute in the application and write back | ACID and isolation levels |
+| Non-repeatable read | the same `SELECT` twice in one transaction, with a restock in between | MVCC |
+| Write skew | each session checks a rule and deactivates a different product | ACID and isolation levels |
+| Deadlock | A locks product 1, B locks product 2, and each asks for the other | Locks |
 
-The 8 tables of the example database, read from the catalog: columns, types, keys, indexes with their DDL, constraints and size on disk. There is also a diagram of the relationships and a ready-to-copy `SELECT`.
+The scenarios really write to `loja`; when one finishes or restarts, and when you quit, the lab puts the original values back. In **Free** mode you write both sessions yourself, and what you commit stays.
 
-![Store schema](docs/screenshots/schema.png)
+## Query editor and store schema
 
-## How to run
+**Query editor** runs SQL against `loja` with syntax highlighting, either rolled back at the end or committed. **Explain** measures the plan of the last query. The panel lists the tables with their columns and keys (a click puts a name in the editor) and keeps the last 15 scripts you ran.
 
-Requirements: macOS 26 or newer, Apple Silicon, Xcode 26 (or the Swift 6 toolchain) and PostgreSQL 18 from Homebrew.
+![Store schema diagram: the eight loja tables and the foreign keys between them](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/courses/sql/schema.png)
+
+**Store schema** reads the catalog: for each table, its columns, keys, indexes with their DDL, constraints, the tables that reference it, its size on disk and a sample of the data, plus the tables of the chapter schemas. The **Diagram** tab draws the tables and their foreign keys.
+
+## The course's PostgreSQL
+
+The first time you open the course it creates its own cluster with the Homebrew `postgres`, in `~/Library/Application Support/LearnThings/sql`, loads `loja` and its extensions, and shows the progress in the sidebar. The server listens only on a Unix socket, with no TCP port, so it doesn't touch any other PostgreSQL you run, and it stops when you quit. It runs without parallel workers, JIT or autovacuum, so plans and statistics match what the text says. Grading never runs in your `loja`: it uses `loja_correcao`, a copy made from a template with `STRATEGY FILE_COPY` and replaced after each grade. **Database ▸ Cancel Running Query** (⌘.) stops a runaway query.
+
+## How it's checked
+
+The `SQLCoreTests` start their own PostgreSQL, in `~/Library/Caches/LearnThings/sql-tests`, apart from the student's. They check that:
+
+- in both languages, every practice solution passes all its tests and no starter code does;
+- 87 plausible wrong answers, at least one per practice exercise, each fail some test;
+- in both languages, every graded exercise in the text passes with its solution, and none accepts `SELECT 1`, the untouched starter code or the solution's own result minus its first row;
+- all 1,451 examples run without an error, or end on the SQLSTATE they announce;
+- the English guide has the same chapters, blocks, ids and SQL as the Portuguese one, the concurrency scenarios have the same steps, and links between chapters resolve;
+- script splitting, result comparison, cancellation and loading libpq behave.
 
 ```bash
-brew install postgresql@18
+swift test --filter SQLCoreTests
 ```
+
+The English text is a separate source, checked against the Portuguese passage each translation came from: if one changed, the check lists it as stale and the English build stops.
 
 ```bash
-git clone https://github.com/spider8/learn-sql.git
+node tools/sql/i18n.mjs check
 ```
-
-```bash
-cd learn-sql && ./build.sh run
-```
-
-`build.sh` builds in release mode and assembles `build/Learn SQL.app` (a Finder in Portuguese shows it as SQL a fundo). With `run`, it also opens the app. `-lang en` or `-lang pt` picks the language for that run only. You can open straight into a screen, for example `./build.sh run -route chapter:c15` or `-route plan`, force the appearance with `-appearance light` and the window size with `-window 1160x680` (the minimum). `-test` opens the screen already in use, with progress in a temporary file: `-route exercise:estoque-baixo -test solution` (or `starter`, or a `.sql` file) runs the tests, `-route editor -test run` runs the query and `-route concurrency -test 4` steps the script forward four times.
-
-On first launch the app creates its own cluster in `~/Library/Application Support/SQLaFundo`. The server listens only on a Unix socket, with no TCP port, and does not interfere with any other Postgres you have installed. It then loads the `loja` database and the extensions, showing the progress in the sidebar. When you quit the app, the server shuts down.
-
-Progress (exercise and example code, answers, chapters read) is kept in `progresso.json` in the same folder, and is the same in both languages. To start over, **Learn SQL › Reset Progress…** erases it after asking; the `loja` database has its own **Database › Reset the loja Database…**.
-
-### Tests
-
-```bash
-swift test
-```
-
-The tests start a real Postgres. They cover splitting scripts into statements, comparing results, errors and cancellation. They also check, in both languages, that every exercise's solution passes all its tests and that the starter code does not; an answer that does nothing and 86 plausible wrong answers are refused as well. The guide's 1,451 examples run one by one: without an error, or with the error the example announces. Other tests check that the English guide has the same chapters, blocks, ids and SQL as the Portuguese one. They take about five minutes. Don't open the app while they run: both use the same server and the same grading database.
 
 ## How it's built
 
-- **SwiftUI** with the macOS 26 visual language: `NavigationSplitView`, a full-height translucent sidebar, glass buttons (`.glass`, `GlassEffectContainer`) and a transparent toolbar.
-- **AppKit** where SwiftUI doesn't reach: the code editor (`NSTextView` with a line-number ruler) and the sidebar's translucent material.
-- **Icon** in Icon Composer format (`Icon/AppIcon.icon`): three glass slices of a database cylinder, each narrower and deeper, from the query to the disk. `build.sh` compiles it with `actool`.
-- **libpq** called directly from Swift (`Sources/CLibPQ`), with no external dependencies.
-- **SQLCore** is the testable part: server, connections, exercise grading and content loading.
-- The Portuguese content (guide, exercises, labs and database) comes from two HTML artifacts in `tools/sources/`. `tools/extract.mjs` turns them into the JSON files in `Resources/`:
+- [`Sources/SQLCore`](https://github.com/spider8/learn-things/tree/main/Sources/SQLCore) runs the server and the connections, splits scripts, grades and loads the content. It opens the Homebrew libpq with `dlopen`, so the app builds and opens without PostgreSQL installed.
+- [`Sources/SQLUI`](https://github.com/spider8/learn-things/tree/main/Sources/SQLUI) has the screens: chapters, exercises, the plan, the concurrency lab, the editor and the schema.
+- [`Resources/sql`](https://github.com/spider8/learn-things/tree/main/Resources/sql) holds the guide, exercises, labs and scenarios in `pt/` and `en/`, and `database.json` with the seed of `loja` and the setup of each chapter.
+- The Portuguese content comes from two HTML sources in [`tools/sql/sources`](https://github.com/spider8/learn-things/tree/main/tools/sql/sources). The guide was written for PGlite, PostgreSQL in the browser; [`tools/sql/native.mjs`](https://github.com/spider8/learn-things/blob/main/tools/sql/native.mjs) replaces the passages that are false on a real server, each with its exact count of occurrences, and the extractor writes the JSON:
 
-  ```bash
-  node tools/extract.mjs
-  ```
-
-  The source guide was written for PGlite, a PostgreSQL that runs inside the browser. `tools/native.mjs` replaces the passages that would be false on the app's server (background processes, `fsync`, `lz4`, extensions, timeouts), without touching the HTML.
-- **The English** does not come from the HTML. Each translated passage lives in `tools/translations/en/`, keyed by its place in the Portuguese structure and stamped with a fingerprint of the text it came from. `tools/i18n.mjs` builds `Resources/en/` by copying the structure, ids and SQL from the Portuguese and swapping only the text. If a Portuguese passage changes (a new correction, a new extraction), its translation goes stale and the English build stops and lists what changed, instead of wiping or misaligning the English. The same tool checks that translated SQL changed only in comments, that tags and inline code are unchanged, and that no Portuguese is left in the English (nor English in the Portuguese interface strings):
-
-  ```bash
-  node tools/i18n.mjs check
-  ```
-
-```
-Sources/
-  CLibPQ/        libpq system module
-  SQLCore/       Postgres, connections, grading, content models
-  LearnSQL/      the app: chapters, exercises and labs
-Resources/       database.json, and the content in pt/ and en/ (guide, exercises, labs)
-Tests/           SQLCore tests against a real Postgres
-tools/           content extractor, the source HTML and the English translations
-Icon/            the icon (.icon with SVG layers) and the script that compiles it
+```bash
+node tools/sql/extract.mjs
 ```
 
-`gotchas.md` records the pitfalls found along the way, from SwiftUI to Postgres.
+## Get it
+
+Learn SQL is one of the nine courses of [Learn Things](https://github.com/spider8/learn-things), a native macOS app. The courses share one window, and with it the study history, search across every course, bookmarks and notes, and a daily review of the exercises and questions in SQL, Parsers, Rust, Go and Shell. The course and its code live in that repository.
+
+Requirements: macOS 26 or later on Apple silicon, and Swift 6.2 (Xcode 26 or the matching command line tools). This course also needs PostgreSQL 18 from Homebrew (`brew install postgresql@18`); until it is installed, the course says how to install it, with Copy the Command and Try Again.
+
+```bash
+git clone https://github.com/spider8/learn-things.git
+```
+
+```bash
+cd learn-things && ./build.sh run -route sql
+```
+
+`-route sql` opens the app on this course. After that it reopens where you left off.
+
+## The other courses
+
+| Course | What you build or practice |
+|---|---|
+| [Build Your TCP](https://github.com/spider8/build-your-tcp) | a TCP/IP stack and an HTTP/1.1 server on top of it, piece by piece, in TypeScript |
+| **Learn SQL** (this one) | SQL from the relational model to indexes, plans and concurrency, on a real PostgreSQL |
+| [Learn Parsers](https://github.com/spider8/parsers) | grammars and the main parsing techniques, from recursive descent to Earley, with 25 parsers to write in TypeScript |
+| [Learn Rust](https://github.com/spider8/learn-rust) | Rust with the compiler at your side, from ownership to async and unsafe |
+| [Learn Go](https://github.com/spider8/learn-go) | Go from the first program to goroutines, mutexes and generics, graded by `go test` |
+| [Learn Shell](https://github.com/spider8/learn-shell) | shell scripts on the Mac's bash, from `printf` to `trap`, and guides to grep, sed and awk |
+| [Build Your Database](https://github.com/spider8/build-your-database) | a relational database, from varints to B-trees and indexes, in TypeScript, in SQLite's file format |
+| [Build Your Editor](https://github.com/spider8/build-your-editor) | a Vim-like text editor, from the text buffer to operators, motions and text objects, in TypeScript, checked against Vim |
+| [Build Your Browser](https://github.com/spider8/build-your-browser) | a browser engine, from the HTML tokenizer to the cascade, line breaking, painting and links, in TypeScript, checked against WebKit |
+
+## The standalone app
+
+This course used to be an app of its own. Its last version is kept at the [`standalone-final`](https://github.com/spider8/learn-sql/tree/standalone-final) tag of this repository.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
