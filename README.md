@@ -145,7 +145,7 @@ node tools/sql/extract.mjs
 
 Learn SQL is one of the nine courses of [Learn Things](https://github.com/spider8/learn-things), a native macOS app. The courses share one window, and with it the study history, search across every course, bookmarks and notes, and a daily review of the exercises and questions in SQL, Parsers, Rust, Go and Shell. The course and its code live in that repository.
 
-**Download** the app from the [latest release](https://github.com/spider8/learn-things/releases/latest): macOS 26 or later, on Apple silicon. The app is signed but not notarized by Apple, so the first time macOS refuses to open it: open **System Settings › Privacy & Security** and click **Open Anyway**. The release notes have the steps. This course also needs PostgreSQL 18 from Homebrew (`brew install postgresql@18`); until it is installed, the course says how to install it, with Copy the Command and Try Again.
+**Download** the app from the [latest release](https://github.com/spider8/learn-things/releases/latest): macOS 26 or later, on Apple silicon. The app is signed but not notarized by Apple, so the first time macOS refuses to open it: open **System Settings › Privacy & Security** and click **Open Anyway**, which asks for an administrator's password once. The release notes have the steps. This course also needs PostgreSQL 18 from Homebrew (`brew install postgresql@18`); until it is installed, the course says how to install it, with Copy the Command and Try Again.
 
 **Or build it** with Swift 6.2 (Xcode 26 or the matching command line tools):
 
@@ -169,7 +169,7 @@ cd learn-things && ./build.sh run -route sql
 | [Learn Rust](https://github.com/spider8/learn-rust) | Rust with the compiler at your side, from ownership to async and unsafe |
 | [Learn Go](https://github.com/spider8/learn-go) | Go from the first program to goroutines, mutexes and generics, graded by `go test` |
 | [Learn Shell](https://github.com/spider8/learn-shell) | shell scripts on the Mac's bash, from `printf` to `trap`, and guides to grep, sed and awk |
-| [Build Your Database](https://github.com/spider8/build-your-database) | a relational database, from varints to B-trees and indexes, in TypeScript, in SQLite's file format |
+| [Build Your Database](https://github.com/spider8/build-your-database) | a relational database, from varints to B-trees, a query planner and a write-ahead log, in TypeScript, in SQLite's file format |
 | [Build Your Editor](https://github.com/spider8/build-your-editor) | a Vim-like text editor, from the text buffer to operators, motions and text objects, in TypeScript, checked against Vim |
 | [Build Your Browser](https://github.com/spider8/build-your-browser) | a browser engine, from the HTML tokenizer to the cascade, line breaking, painting and links, in TypeScript, checked against WebKit |
 

@@ -145,7 +145,7 @@ node tools/sql/extract.mjs
 
 SQL a fundo é um dos nove cursos do [Learn Things](https://github.com/spider8/learn-things/blob/main/README.pt-BR.md), um app nativo para macOS. Os cursos dividem a mesma janela e, com ela, o histórico de estudo, a busca em todos os cursos, os marcadores, as anotações e uma revisão diária dos exercícios e perguntas de SQL, Parsers, Rust, Go e Shell. O curso e o código dele moram naquele repositório.
 
-**Baixe** o app na [release mais recente](https://github.com/spider8/learn-things/releases/latest): macOS 26 ou mais novo, em Apple silicon. O app é assinado, mas não é notarizado pela Apple, então na primeira vez o macOS se recusa a abri-lo: abra **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**. As notas da release têm o passo a passo. Este curso também precisa do PostgreSQL 18 do Homebrew (`brew install postgresql@18`); enquanto ele não está instalado, o curso diz como instalar, com Copiar o comando e Tentar de novo.
+**Baixe** o app na [release mais recente](https://github.com/spider8/learn-things/releases/latest): macOS 26 ou mais novo, em Apple silicon. O app é assinado, mas não é notarizado pela Apple, então na primeira vez o macOS se recusa a abri-lo: abra **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**, que pede uma vez a senha de um administrador. As notas da release têm o passo a passo. Este curso também precisa do PostgreSQL 18 do Homebrew (`brew install postgresql@18`); enquanto ele não está instalado, o curso diz como instalar, com Copiar o comando e Tentar de novo.
 
 **Ou compile** com Swift 6.2 (Xcode 26 ou as ferramentas de linha de comando equivalentes):
 
@@ -169,7 +169,7 @@ cd learn-things && ./build.sh run -route sql
 | [Aprenda Rust](https://github.com/spider8/learn-rust/blob/main/README.pt-BR.md) | Rust com o compilador ao lado, de ownership a async e unsafe |
 | [Aprenda Go](https://github.com/spider8/learn-go/blob/main/README.pt-BR.md) | Go do primeiro programa a goroutines, mutexes e genéricos, corrigido pelo `go test` |
 | [Aprenda shell](https://github.com/spider8/learn-shell/blob/main/README.pt-BR.md) | scripts de shell no bash do Mac, do `printf` ao `trap`, e guias de grep, sed e awk |
-| [Banco do zero](https://github.com/spider8/build-your-database/blob/main/README.pt-BR.md) | um banco relacional, das varints às B-trees e índices, em TypeScript, no formato de arquivo do SQLite |
+| [Banco do zero](https://github.com/spider8/build-your-database/blob/main/README.pt-BR.md) | um banco relacional, das varints às B-trees, ao planner e ao log, em TypeScript, no formato de arquivo do SQLite |
 | [Editor do zero](https://github.com/spider8/build-your-editor/blob/main/README.pt-BR.md) | um editor parecido com o Vim, do buffer de texto aos operadores, movimentos e objetos de texto, em TypeScript, conferido com o Vim |
 | [Navegador do zero](https://github.com/spider8/build-your-browser/blob/main/README.pt-BR.md) | um motor de navegador, do tokenizador de HTML à cascata, à quebra de linhas, à pintura e aos links, em TypeScript, conferido com o WebKit |
 
