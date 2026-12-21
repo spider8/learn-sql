@@ -19,7 +19,7 @@ e os laboratórios mostram o planner e duas transações concorrentes por dentro
   <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 18">
 </p>
 
-Parte do [Learn Things](https://github.com/spider8/learn-things/blob/main/README.pt-BR.md), nove cursos práticos num app de macOS.
+Parte do [Learn Things](https://github.com/spider8/learn-things/blob/main/README.pt-BR.md), dez cursos práticos num app de macOS.
 
 ![Capítulo 5, JOINs a fundo: um exemplo executável com o resultado, e as seções e os exercícios do capítulo no painel](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/pt-BR/sql.png)
 
@@ -143,7 +143,7 @@ node tools/sql/extract.mjs
 
 ## Como usar
 
-SQL a fundo é um dos nove cursos do [Learn Things](https://github.com/spider8/learn-things/blob/main/README.pt-BR.md), um app nativo para macOS. Os cursos dividem a mesma janela e, com ela, o histórico de estudo, a busca em todos os cursos, os marcadores, as anotações e uma revisão diária dos exercícios e perguntas de SQL, Parsers, Rust, Go e Shell. O curso e o código dele moram naquele repositório.
+SQL a fundo é um dos dez cursos do [Learn Things](https://github.com/spider8/learn-things/blob/main/README.pt-BR.md), um app nativo para macOS. Os cursos dividem a mesma janela e, com ela, o histórico de estudo, a busca em todos os cursos, os marcadores, as anotações e uma revisão diária dos exercícios e perguntas de SQL, Parsers, Rust, Go e Shell. O curso e o código dele moram naquele repositório.
 
 **Baixe** o app na [release mais recente](https://github.com/spider8/learn-things/releases/latest): macOS 26 ou mais novo, em Apple silicon. O app é assinado, mas não é notarizado pela Apple, então na primeira vez o macOS se recusa a abri-lo: abra **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**, que pede uma vez a senha de um administrador. As notas da release têm o passo a passo. Este curso também precisa do PostgreSQL 18 do Homebrew (`brew install postgresql@18`); enquanto ele não está instalado, o curso diz como instalar, com Copiar o comando e Tentar de novo.
 
@@ -172,6 +172,7 @@ cd learn-things && ./build.sh run -route sql
 | [Banco do zero](https://github.com/spider8/build-your-database/blob/main/README.pt-BR.md) | um banco relacional, das varints às B-trees, ao planner e ao log, em TypeScript, no formato de arquivo do SQLite |
 | [Editor do zero](https://github.com/spider8/build-your-editor/blob/main/README.pt-BR.md) | um editor parecido com o Vim, do buffer de texto aos operadores, movimentos e objetos de texto, em TypeScript, conferido com o Vim |
 | [Navegador do zero](https://github.com/spider8/build-your-browser/blob/main/README.pt-BR.md) | um motor de navegador, do tokenizador de HTML à cascata, à quebra de linhas, à pintura e aos links, em TypeScript, conferido com o WebKit |
+| [Projeção 3D do zero](https://github.com/spider8/build-your-3d-projection/blob/main/README.pt-BR.md) | um pequeno motor 3D, de um ponto na tela à vista isométrica, às faces, à luz, à câmera, à perspectiva e ao recorte, em TypeScript, desenhado em SVG |
 
 ## O app independente
 
